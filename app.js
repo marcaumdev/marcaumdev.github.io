@@ -1,5 +1,6 @@
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 let lang='pt',route=0,figure=0,motionDisabled=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const storyTurns=$$('.story-turn');
 const texts=$$('[data-en]').map(el=>({el,pt:el.textContent,en:el.dataset.en}));
 const routes=[
 {pt:{title:'Software',desc:'Integrações de e-commerce e SQL: estoque, produtos e notas fiscais.',skills:['C# / ASP.NET Core','React / TypeScript','APIs REST / Git'],date:'AJD · Jul 2024 – Mar 2025',link:'Ler trajetória',href:'#trajetoria'},en:{title:'Software',desc:'E-commerce integrations and SQL: inventory, products and invoices.',skills:['C# / ASP.NET Core','React / TypeScript','REST APIs / Git'],date:'AJD · Jul 2024 – Mar 2025',link:'Read timeline',href:'#trajetoria'}},
@@ -69,8 +70,16 @@ let pending=false;function updateScroll(){
     const target=link.getAttribute('href');
     if($(target).getBoundingClientRect().top<threshold)current=target;
   }
+  // Read chapter seams at the same time as existing scroll measurements. The
+  // line rewinds naturally on upward scroll; the anchor never becomes hidden.
+  const turns=storyTurns.map(el=>{
+    const y=el.getBoundingClientRect().top;
+    const progress=motionDisabled?1:Math.max(0,Math.min(1,(innerHeight*.92-y)/(innerHeight*.58)));
+    return [el,progress.toFixed(3)];
+  });
   // Finish measuring the sheets before changing styles or navigation state.
   placePrints();
+  for(const [el,value] of turns)if(el.style.getPropertyValue('--story-progress')!==value)el.style.setProperty('--story-progress',value);
   if(root.style.getPropertyValue('--scroll')!==progress)root.style.setProperty('--scroll',progress);
   for(const link of links){
     const active=link.getAttribute('href')===current;
