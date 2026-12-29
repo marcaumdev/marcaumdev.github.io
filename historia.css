@@ -295,3 +295,82 @@ html[data-theme=light] .work-title h2 span{
 html[data-theme=light] .route-controls button[aria-pressed=true]>span:last-child{
   background:linear-gradient(transparent 60%,color-mix(in srgb,var(--accent) 60%,transparent) 60% 90%,transparent 90%);
 }
+
+/* V21 — carry the daylight markings Marcos approved into the night scene.
+   The dark wall, artwork, body colors and hierarchy are untouched. */
+html[data-theme=dark] .identity-v10 .intro .street-roles>span::before{width:7px}
+html[data-theme=dark] .story-turn .story-seam::after{opacity:1}
+html[data-theme=dark] .story-page{
+  color:#17151b;padding:2px 5px;background:var(--story-pigment);
+  clip-path:polygon(0 8%,99% 0,100% 94%,1% 100%);
+}
+html[data-theme=dark] .feature-action{
+  background:var(--accent);color:#17151b;
+  box-shadow:3px 3px 0 var(--ink-pink);
+  border:1px solid #27212a;
+}
+html[data-theme=dark] .feature-action:hover{color:#17151b;background:var(--ink-yellow)}
+html[data-theme=dark] .route-identity .route-controls button:not([aria-pressed=true]),
+html[data-theme=dark] .route-controls button[aria-pressed=true]{color:var(--accent-text)}
+html[data-theme=dark] .route-controls button[aria-pressed=true]::after{
+  background:var(--accent);height:5px;
+}
+html[data-theme=dark] .route-controls button>span:first-child{
+  color:#17151b;background:var(--accent);padding:1px 3px;
+}
+html[data-theme=dark] .field-top #routeNo{
+  color:#17151b;background:var(--accent);padding:4px 5px;
+  clip-path:polygon(0 5%,98% 0,100% 92%,3% 100%);
+}
+html[data-theme=dark] .formation-stamp,
+html[data-theme=dark] #trabalhos .field-label,
+html[data-theme=dark] #trabalhos .other-work h3{
+  color:#17151b;background:var(--accent);padding:3px 6px;
+  border-bottom:0;display:inline-block;
+  clip-path:polygon(0 5%,99% 0,100% 93%,2% 100%);
+}
+html[data-theme=dark] #trabalhos .work-meta span:last-child{
+  color:var(--accent-text);text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:3px;text-underline-offset:3px;
+}
+html[data-theme=dark] #trabalhos .figure-controls button[aria-pressed=true]{
+  background:linear-gradient(transparent calc(100% - 5px),var(--accent) calc(100% - 5px));
+  color:var(--accent-text);border-color:var(--accent-text);
+}
+html[data-theme=dark] .case-summary a,
+html[data-theme=dark] .figure-annotation a,
+html[data-theme=dark] .pub-link,
+html[data-theme=dark] #routeContent a{
+  text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:4px;
+}
+html[data-theme=dark] #publicacoes .pub-list article>span{
+  background:var(--accent);color:#17151b;
+  justify-self:start;align-self:start;padding:3px 6px;
+}
+html[data-theme=dark] .timeline-section .timeline article .timeline-dot,
+html[data-theme=dark] .timeline-section .timeline article:nth-child(2) .timeline-dot,
+html[data-theme=dark] .timeline-section .timeline article:nth-child(3) .timeline-dot{
+  border-color:var(--ink-cyan-text);background:var(--ink-cyan);
+}
+html[data-theme=dark] .contact-lines a strong svg{
+  color:#17151b;background:var(--ink-cyan);padding:4px;
+  box-sizing:content-box;clip-path:polygon(0 4%,98% 0,100% 91%,3% 100%);
+}
+html[data-theme=dark] .contact-lines a.contact-email strong svg{background:var(--ink-yellow)}
+html[data-theme=dark] .contact-lines a[href*="github.com"] strong svg{background:var(--ink-pink)}
+html[data-theme=dark] .contact-lines a span:last-child{
+  color:var(--ink-cyan-text);text-decoration:underline;text-decoration-color:var(--ink-cyan);
+}
+html[data-theme=dark] .work-title h2 span{
+  color:var(--ink-pink);
+  -webkit-text-stroke:1.1px var(--ink-pink-text);
+  paint-order:stroke fill;
+}
+@media(forced-colors:active){
+  html[data-theme=dark] .story-page,html[data-theme=dark] .formation-stamp,
+  html[data-theme=dark] .field-top #routeNo{color:CanvasText;background:none}
+}
+/* Keep the small inactive route numbers readable on the bright ink sticker. */
+html[data-theme=dark] .route-identity .route-controls button:not([aria-pressed=true])>span:first-child,
+html[data-theme=dark] .route-identity .route-controls button[aria-pressed=true]>span:first-child{
+  color:#17151b;
+}
