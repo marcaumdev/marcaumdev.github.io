@@ -183,3 +183,22 @@ html[data-theme=dark] .identity-v10 .intro .street-roles>span{-webkit-text-strok
 html[data-theme=light] .identity-v10 .intro .street-roles>span{-webkit-text-stroke:.5px #f2eee5;paint-order:stroke fill}
 @media(max-width:740px){.identity-v10 .intro .street-roles{font-size:clamp(1.22rem,6vw,1.7rem);justify-items:start;text-align:left;max-width:max-content;margin:0 auto 14px;gap:6px}}
 #mapa .feature-copy .about-hobbies{font-size:clamp(.96rem,1.25vw,1.12rem);color:var(--muted);margin-top:0}
+
+/* V19 — the daylight wall is painted masonry, not a translucent washed-out
+   version of black. Keep every rule scoped to the light preference. */
+html[data-theme=light]{
+  --paper:#f1efe9;--ink:#181818;--muted:#474540;
+  --line:#b8b1a6;--strong:#81796e;--secondary:#4b4944;
+  --accent-text:#00505b;
+  --ink-cyan-text:#00505b;--ink-pink-text:#852342;
+  --ink-yellow-text:#5b4300;--ink-green-text:#33551b;
+}
+html[data-theme=light] body{
+  background-color:#e5e3df;
+  background-image:url(media/wall-bricks-light.webp);
+  background-size:780px auto;
+  background-position:0 0;
+}
+@media(max-width:740px){
+  html[data-theme=light] body{background-size:610px auto}
+}

@@ -27,6 +27,8 @@
   let dpr=1, viewW=0, viewH=0, activeFrame=0, uid=0, lastFrame=0, pigment='#e98c68';
   const records=new Map(), particles=[];
   let lastDetail=null, lastScroll=scrollY, scrollChanged=false;
+  let observedLocale=root.lang, localeResetPending=false;
+  const localeChanging=()=>localeResetPending||root.lang!==observedLocale;
   let leaderTarget=null, leaderLastMotion=-Infinity, lastMotion=-Infinity;
   const HOLD_MS=340, HANDOFF_MS=170;
   const enabled=()=>!reduce.matches&&!root.classList.contains('motion-off')&&!document.hidden;
@@ -41,11 +43,13 @@
     canvas.width=Math.round(viewW*dpr);canvas.height=Math.round(viewH*dpr);
     ctx.setTransform(dpr,0,0,dpr,0,0);
   }
-  function measurable(el){
-    return !el.closest('[inert],[aria-hidden="true"],[hidden]')&&el.getClientRects().length&&el.getBoundingClientRect().width>1;
+  function measurable(el,box){
+    if(el.closest('[inert],[aria-hidden="true"],[hidden]'))return false;
+    const b=box||el.getBoundingClientRect();
+    return b.width>1&&b.height>1;
   }
-  function measure(el){
-    const box=el.getBoundingClientRect(), widths=[];
+  function measure(el,box=el.getBoundingClientRect()){
+    const widths=[];
     if(box.width<1||box.height<1)return null;
     // SVG headings keep translated text for readers. Paint the artwork's full box.
     const artwork=el.matches('h2[data-spray="art"]');
@@ -121,15 +125,14 @@
     const style=getComputedStyle(rec.el);
     return {accent:style.getPropertyValue('--accent').trim()||pigment,ink:style.color};
   }
-  function emit(rec,point,dt){
+  function emit(rec,point,dt,r,ink){
     if(!ctx||!point||particles.length>170)return;
-    const r=rec.el.getBoundingClientRect();
     if(r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth)return;
     const x=r.left+point.x, y=r.top+point.y;
     if(dt>55)return;
     const spread=clamp(point.height*.55,9,47);
     const count=clamp(Math.round((point.edge+point.height*.09)*dt/16),4,14);
-    const {ink:primary,accent:localAccent}=localInk(rec);
+    const {ink:primary,accent:localAccent}=ink;
     for(let i=0;i<count;i++){
       const rand=Math.random(), angle=Math.random()*Math.PI*2, radial=Math.random()**.7;
       particles.push({x:x+Math.cos(angle)*point.edge*radial*1.6+point.edge*.34,y:y+Math.sin(angle)*spread*radial,
@@ -142,15 +145,16 @@
      band and unpaints along precisely the same path when you scroll back up.
      The intro also has a reversible exit through the top of the viewport. */
   function release(rec){
-    rec.el.classList.remove('spray-active','spray-waiting');
-    rec.el.style.removeProperty('--spray-mask');
-    if(rec.mask)rec.mask.remove();
+    if(rec.mask){
+      rec.el.style.removeProperty('--spray-mask');rec.mask.remove();
+    }
+    if(rec.el.classList.contains('spray-active')||rec.el.classList.contains('spray-waiting'))rec.el.classList.remove('spray-active','spray-waiting');
     rec.mask=null;rec.path=null;
   }
   function getMetrics(rec,b){
     if(!rec.metrics||Math.abs(rec.metrics.w-b.width)>.8||Math.abs(rec.metrics.h-b.height)>.8||
       rec.copy!==rec.el.textContent){
-      rec.copy=rec.el.textContent;rec.metrics=measure(rec.el);
+      rec.copy=rec.el.textContent;rec.metrics=measure(rec.el,b);
       rec.lastApplied=null;
     }
     return rec.metrics;
@@ -212,45 +216,55 @@
     if(!enabled()){finishAll();return}
     const delta=clamp(now-lastFrame,1,90);lastFrame=now;
     const movingScroll=scrollChanged;scrollChanged=false;
+    // After translation, take one geometry snapshot and use the current
+    // scroll state directly. Do not replay/erase the freshly translated copy.
+    const resetLocale=localeResetPending;localeResetPending=false;
     const header=document.querySelector('.masthead')?.getBoundingClientRect().bottom||0;
-    const passes=[];let busy=false;
+    const passes=[],hidden=[];let busy=false;
     // Batch geometry reads before touching any SVG paths, to avoid layout
     // thrashing even on the narrow viewport.
     for(const rec of records.values()){
       if(!rec.el.isConnected)continue;
-      if(!measurable(rec.el)){release(rec);rec.progress=null;continue}
-      const b=rec.el.getBoundingClientRect();rec.header=header;
-      if(movingScroll)rec.burst=null;
+      const b=rec.el.getBoundingClientRect();
+      if(!measurable(rec.el,b)){hidden.push({rec,invalid:true});rec.progress=null;continue}
+      rec.header=header;
+      if(movingScroll||resetLocale)rec.burst=null;
       const {progress:goal,busy:animating,direct}=prepare(rec,b,now);
       busy=busy||animating;
       // Keep a small overscan buffer so a wheel notch at the viewport edge
       // doesn't repeatedly destroy/recreate the same mask.
       const visible=(b.top<innerHeight+100&&b.bottom>header-115&&b.left<innerWidth+16&&b.right>-16)||rec.brand;
-      const previous=rec.progress;
+      const previous=resetLocale?null:rec.progress;
       if(!visible){
         rec.progress=goal;rec.point=null;
-        if(rec.mask)release(rec);
-        rec.el.classList.toggle('spray-painted',goal>=.99);
+        hidden.push({rec,goal});
         continue;
       }
-      const progress=direct?goal:easeProgress(rec,goal,delta,b,header);
+      const progress=resetLocale||direct?goal:easeProgress(rec,goal,delta,b,header);
       rec.progress=progress;
       /* Continue settling even when the next wheel event hasn't arrived yet.
          Dead-band near the endpoints prevents repeated mask toggling. */
       if(Math.abs(goal-progress)>.004&&!(progress>=.998&&goal>.976)&&!(progress<=.002&&goal<.016))busy=true;
-      const metrics=(progress>0&&progress<1||previous!==null&&Math.abs(progress-previous)>.001)?getMetrics(rec,b):null;
+      const metrics=(progress<.999||previous!==null&&Math.abs(progress-previous)>.001)?getMetrics(rec,b):null;
       passes.push({rec,b,progress,previous,metrics});
     }
 
+    // No style/class writes in the measurement pass, including offscreen
+    // elements. Commit masks only after all geometry has been read.
+    for(const {rec,goal,invalid} of hidden){
+      if(rec.mask)release(rec);
+      if(!invalid&&rec.el.classList.contains('spray-painted')!==(goal>=.99))rec.el.classList.toggle('spray-painted',goal>=.99);
+    }
     const candidates=[];
     for(const {rec,b,progress,previous,metrics} of passes){
       const changed=previous===null?0:progress-previous;
       if(progress>=.999){
         if(rec.mask)release(rec);
-        rec.el.classList.add('spray-painted');rec.lastApplied=1;
-      }else if(metrics||getMetrics(rec,b)){
-        if(!rec.mask)makeMask(rec);
-        rec.el.classList.add('spray-active');rec.el.classList.remove('spray-waiting','spray-painted');
+        if(!rec.el.classList.contains('spray-painted'))rec.el.classList.add('spray-painted');rec.lastApplied=1;
+      }else if(metrics){
+        if(!rec.mask){
+          makeMask(rec);rec.el.classList.add('spray-active');rec.el.classList.remove('spray-waiting','spray-painted');
+        }
         if(rec.lastApplied===null||Math.abs(rec.lastApplied-progress)>.001){
           rec.point=maskAt(rec,progress,now);rec.lastApplied=progress;
         }
@@ -266,7 +280,7 @@
           // Follow one physically coherent can; prioritize the biggest letter
           // or the line already receiving paint when multiple texts overlap.
           const weight=(rec.stencil?3.0:1)+(rec.hero?1.35:0)+(lastDetail?.target===rec.el ? .7 : 0)+Math.min(1,Math.abs(changed)*5);
-          candidates.push({rec,point,weight,detail:{x,y,angle:direction>0?0:180,progress,active:true,moving:true,direction,target:rec.el,lineTop:b.top+point.lineTop,lineBottom:b.top+point.lineBottom}});
+          candidates.push({rec,b,point,weight,detail:{x,y,angle:direction>0?0:180,progress,active:true,moving:true,direction,target:rec.el,lineTop:b.top+point.lineTop,lineBottom:b.top+point.lineBottom}});
         }
       }
     }
@@ -284,7 +298,7 @@
       leaderTarget=leader.rec.el;leaderLastMotion=now;lastMotion=now;
       const ink=localInk(leader.rec);
       emitTip({...leader.detail,color:ink.accent,inkColor:ink.ink});
-      if(leader.detail.direction>0)emit(leader.rec,leader.point,delta);
+      if(leader.detail.direction>0)emit(leader.rec,leader.point,delta,leader.b,ink);
     }else if(lastDetail?.active&&(now-lastMotion<HOLD_MS||busy)){
       // During wheel e.g. 60ms gaps and settling, the can holds its place on
       // the last glyph, follows the page coordinates, but emits no extra mist.
@@ -321,14 +335,32 @@
     const rec={el,seed:uid+11+records.size,hero:!!el.closest('.identity'),brand:el.matches('.brand'),stencil,progress:null,metrics:null,lastApplied:null};
     if(stencil&&!art)el.classList.add('spray-stencil');
     else el.classList.add('spray-fine');
-    rec.pigment=getComputedStyle(el).color;
     records.set(el,rec);
   }
   function scan(scope=document){scope.querySelectorAll(selector).forEach(add)}
   function finishAll(){
     if(activeFrame)cancelAnimationFrame(activeFrame);activeFrame=0;
-    for(const rec of records.values()){release(rec);rec.burst=null;rec.progress=1;rec.el.classList.add('spray-painted')}
-    particles.length=0;canvas.classList.remove('spray-air-active');if(ctx)ctx.clearRect(0,0,viewW,viewH);quietTip();
+    for(const rec of records.values()){release(rec);rec.burst=null;rec.progress=1;if(!rec.el.classList.contains('spray-painted'))rec.el.classList.add('spray-painted')}
+    clearAir();
+  }
+  function clearAir(){
+    particles.length=0;canvas.classList.remove('spray-air-active');
+    if(ctx)ctx.clearRect(0,0,viewW,viewH);quietTip();
+  }
+  function settleLocale(){
+    // Language mutations and the app's dynamic route/figure update happen
+    // in one batch. Release only real masks, invalidate cached geometry and
+    // defer every measurement to one RAF, without re-triggering the spray.
+    if(localeResetPending&&observedLocale===root.lang)return;
+    observedLocale=root.lang;localeResetPending=true;
+    if(activeFrame)cancelAnimationFrame(activeFrame);activeFrame=0;
+    clearDetached();
+    for(const rec of records.values()){
+      if(rec.mask)release(rec);
+      rec.burst=null;rec.metrics=null;rec.progress=null;rec.point=null;rec.lastApplied=null;
+    }
+    clearAir();
+    if(enabled())wake();else{localeResetPending=false;finishAll()}
   }
   function clearDetached(){
     for(const [el,rec] of records)if(!el.isConnected){release(rec);records.delete(el)}
@@ -336,12 +368,13 @@
   function repaintScope(scope,burst=true,baseDelay=0){
     if(!scope)return;
     scan(scope);clearDetached();if(!enabled())return;
+    if(localeChanging()){settleLocale();return}
     let cascade=0;const now=performance.now();
     scope.querySelectorAll(selector).forEach(el=>{
       const rec=records.get(el);if(!rec)return;
       rec.metrics=null;
-      if(!measurable(el))return;
       const b=el.getBoundingClientRect();
+      if(!measurable(el,b))return;
       if(b.top<innerHeight*.8&&b.bottom>0&&burst){
         rec.burst={start:now+baseDelay+Math.min(cascade,130),duration:rec.stencil?1480:780};
         rec.progress=0;cascade+=rec.stencil?180:40;
@@ -349,10 +382,9 @@
     });wake();
   }
   const preferences=new MutationObserver(changes=>{
-    pigment=color();
-    if(changes.some(m=>m.attributeName==='lang')){
-      finishAll();for(const rec of records.values())rec.metrics=null;
-    }
+    if(changes.some(m=>m.attributeName==='data-theme'))pigment=color();
+    if(changes.some(m=>m.attributeName==='lang')&&root.lang!==observedLocale){settleLocale();return}
+    if(localeResetPending)return;
     if(!enabled())finishAll();else wake();
   });
   preferences.observe(root,{attributes:true,attributeFilter:['class','data-theme','lang']});
@@ -375,7 +407,12 @@
   for(const field of ['#figureTitle','#figureText']){
     const el=document.querySelector(field);if(el)new MutationObserver(()=>{
       const rec=records.get(el);if(!rec)return;rec.metrics=null;
-      if(enabled()&&measurable(el)){const b=el.getBoundingClientRect();if(b.top<innerHeight*.8&&b.bottom>0){rec.burst={start:performance.now(),duration:rec.stencil?1420:760};rec.progress=0}wake()}
+      if(localeChanging()){settleLocale();return}
+      if(enabled()){
+        const b=el.getBoundingClientRect();
+        if(measurable(el,b)&&b.top<innerHeight*.8&&b.bottom>0){rec.burst={start:performance.now(),duration:rec.stencil?1420:760};rec.progress=0}
+        wake();
+      }
     }).observe(el,{childList:true,characterData:true,subtree:true});
   }
   root.classList.add('spray-enhanced');pigment=color();sizeCanvas();scan();

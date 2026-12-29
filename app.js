@@ -3,6 +3,15 @@ let lang='pt',route=0,figure=0,motionDisabled=matchMedia('(prefers-reduced-motio
 try{const saved=localStorage.getItem('marcaum-theme');if(saved==='dark'||saved==='light')document.documentElement.dataset.theme=saved}catch{}
 const tr=(pt,en,es)=>({pt,en,es}[lang]);
 const locales=['pt','en','es'];
+// Keep text nodes and attribute identity when language changes. Replacing a
+// translated subtree needlessly invalidates spray records and aria-live focus.
+function putText(el,value){
+ if(el.textContent===value)return;
+ if(el.childNodes.length===1&&el.firstChild.nodeType===3)el.firstChild.nodeValue=value;
+ else el.textContent=value;
+}
+function putAttr(el,key,value){if(el.getAttribute(key)!==value)el.setAttribute(key,value)}
+
 
 const storyTurns=$$('.story-turn');
 const texts=$$('[data-en]').map(el=>({el,pt:el.textContent,en:el.dataset.en,es:el.dataset.es||el.dataset.en}));
@@ -24,38 +33,129 @@ figures[0].es=['Operación de embalses','Series de volumen de los embalses de la
 figures[1].es=['Incendios forestales a lo largo del Tietê','Incidencia de incendios forestales en el corredor de los embalses.','Figura publicada: incendios forestales en el corredor del Tietê'];
 
 const srcBase='https://github.com/viniciusjsdev/Research_FREnTE/blob/main/eda/operacao_reservatorio/figures/';
-function renderRoute(n,animate=true){if(animate){selectedPaper=true;onScroll()}route=n;window.dispatchEvent(new CustomEvent('atlas-route',{detail:n}));const d=routes[n][lang];$('#atlasMap').dataset.route=n;$('#mapa').dataset.activeRoute=String(n);$('#routeNo').textContent=String(n+1).padStart(2,'0');$('#routeDate').textContent=d.date;const art=$('#routeArt');if(art){const work=routeArtwork[n];art.src=work.src;art.alt=work[lang];$('#routeArtIndex').textContent=String(n+1).padStart(2,'0')+' / 03';const panel=art.closest('.route-artwork');panel.setAttribute('aria-label',tr('Ilustração autoral da área selecionada','Original illustration of the selected practice','Ilustración original del área seleccionada'));if(animate&&!motionDisabled){panel.classList.remove('art-update');requestAnimationFrame(()=>requestAnimationFrame(()=>panel.classList.add('art-update')))}}const c=$('#routeContent');c.replaceChildren();const h=document.createElement('h2');h.textContent=d.title;const p=document.createElement('p');p.textContent=d.desc;const ul=document.createElement('ul');d.skills.forEach(s=>{let li=document.createElement('li');li.textContent=s;ul.append(li)});const a=document.createElement('a');a.href=d.href;a.textContent=d.link;c.append(h,p,ul,a);$$('[data-route-select]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.routeSelect===route)));if(animate&&!motionDisabled){c.classList.remove('route-enter');requestAnimationFrame(()=>requestAnimationFrame(()=>c.classList.add('route-enter')))}}
+function renderRoute(n,animate=true){
+ if(animate){selectedPaper=true;onScroll()}
+ const changed=n!==route;
+ route=n;
+ if(changed||animate)window.dispatchEvent(new CustomEvent('atlas-route',{detail:n}));
+ const d=routes[n][lang];
+ putAttr($('#atlasMap'),'data-route',String(n));
+ putAttr($('#mapa'),'data-active-route',String(n));
+ putText($('#routeNo'),String(n+1).padStart(2,'0'));
+ putText($('#routeDate'),d.date);
+ const art=$('#routeArt');
+ if(art){
+  const work=routeArtwork[n];
+  putAttr(art,'src',work.src);putAttr(art,'alt',work[lang]);
+  putText($('#routeArtIndex'),String(n+1).padStart(2,'0')+' / 03');
+  const panel=art.closest('.route-artwork');
+  putAttr(panel,'aria-label',tr('Ilustração autoral da área selecionada','Original illustration of the selected practice','Ilustración original del área seleccionada'));
+  if(animate&&!motionDisabled){panel.classList.remove('art-update');requestAnimationFrame(()=>requestAnimationFrame(()=>panel.classList.add('art-update')))}
+ }
+ const c=$('#routeContent');
+ // User-selected routes keep their original reveal; a locale update preserves
+ // the already observed elements and link focus, even if the route is visible.
+ if(animate){
+  const h=document.createElement('h2');h.textContent=d.title;
+  const p=document.createElement('p');p.textContent=d.desc;
+  const ul=document.createElement('ul');d.skills.forEach(skill=>{const li=document.createElement('li');li.textContent=skill;ul.append(li)});
+  const a=document.createElement('a');a.href=d.href;a.textContent=d.link;
+  c.replaceChildren(h,p,ul,a);
+ }else{
+  putText(c.querySelector('h2'),d.title);putText(c.querySelector('p'),d.desc);
+  [...c.querySelectorAll('li')].forEach((li,i)=>putText(li,d.skills[i]));
+  const a=c.querySelector('a');putAttr(a,'href',d.href);putText(a,d.link);
+ }
+ $$('[data-route-select]').forEach(b=>putAttr(b,'aria-pressed',String(+b.dataset.routeSelect===route)));
+ if(animate&&!motionDisabled){c.classList.remove('route-enter');requestAnimationFrame(()=>requestAnimationFrame(()=>c.classList.add('route-enter')))}
+}
 $$('[data-route-select]').forEach(b=>{b.addEventListener('click',()=>renderRoute(+b.dataset.routeSelect));b.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const next=(route+(e.key==='ArrowRight'?1:2))%3;renderRoute(next);const set=b.classList.contains('map-node')?'.map-node':'.route-controls button';$$(set)[next].focus()}})});
-function renderFigure(n,animate=true){figure=n;const d=figures[n],t=d[lang],img=$('#researchFigure');$('#figureTitle').textContent=t[0];$('#figureText').textContent=t[1];$('#figureSource').href=srcBase+d.path;img.alt=t[2];$$('[data-figure]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.figure===n)));if(animate&&!motionDisabled&&img.getAttribute('src')!==d.src){img.classList.add('switching');const pending=figure;setTimeout(()=>{if(pending!==figure)return;img.onload=()=>img.classList.remove('switching');img.src=d.src;if(img.complete)img.classList.remove('switching')},140)}else{if(img.getAttribute('src')!==d.src)img.src=d.src;img.classList.remove('switching')}}
+function renderFigure(n,animate=true){
+ figure=n;const d=figures[n],t=d[lang],img=$('#researchFigure');
+ putText($('#figureTitle'),t[0]);putText($('#figureText'),t[1]);putAttr($('#figureSource'),'href',srcBase+d.path);putAttr(img,'alt',t[2]);
+ $$('[data-figure]').forEach(b=>putAttr(b,'aria-pressed',String(+b.dataset.figure===n)));
+ if(animate&&!motionDisabled&&img.getAttribute('src')!==d.src){
+  img.classList.add('switching');const pending=figure;
+  setTimeout(()=>{if(pending!==figure)return;img.onload=()=>img.classList.remove('switching');putAttr(img,'src',d.src);if(img.complete)img.classList.remove('switching')},140);
+ }else if(img.getAttribute('src')!==d.src){
+  putAttr(img,'src',d.src);img.classList.remove('switching');
+ }
+}
 $$('[data-figure]').forEach(b=>b.addEventListener('click',()=>renderFigure(+b.dataset.figure)));
 $('#figureZoom').addEventListener('click',()=>{const d=figures[figure];$('#zoomTitle').textContent=d[lang][0];$('#zoomImage').src=d.zoom;$('#zoomImage').alt=d[lang][2];$('#zoomSource').href=srcBase+d.path;$('#zoomDialog').showModal()});$('#zoomClose').addEventListener('click',()=>$('#zoomDialog').close());$('#zoomDialog').addEventListener('click',e=>{if(e.target===$('#zoomDialog'))$('#zoomDialog').close()});
 $('#caseToggle').addEventListener('click',()=>{const b=$('#caseToggle'),expanded=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',String(!expanded));$('#caseBody').hidden=expanded});
-function setLanguage(next){
+// Language reflow can shift everything below the translated text (especially
+// at narrow widths). Keep the currently visible reading landmark at its
+// viewport offset, instead of retaining an unrelated absolute scrollY.
+function captureReadingAnchor(){
+ if(scrollY<40)return null;
+ const headerBottom=$('.masthead').getBoundingClientRect().bottom;
+ const y=Math.max(1,Math.min(innerHeight-2,headerBottom+Math.min(90,innerHeight*.15)));
+ const candidates=[...document.querySelectorAll('main > section[id],main > .story-turn')];
+ const chapter=candidates.find(el=>{const r=el.getBoundingClientRect();return r.top<=y&&r.bottom>y});
+ let anchor=chapter;
+ // If the chapter starts in view, preserve the chapter heading/edge. If
+ // already deep inside, anchor to the actual reading block at eye level.
+ if(chapter&&chapter.getBoundingClientRect().top<headerBottom-12){
+  for(const x of [innerWidth/2,innerWidth*.28,innerWidth*.72]){
+   const hit=document.elementFromPoint(x,y);
+   const block=hit?.closest('h1,h2,h3,p,li,article,.figure-explorer,.route-artwork,.contact-lines');
+   if(block&&chapter.contains(block)){anchor=block;break}
+  }
+ }
+ if(!anchor){
+  const hit=document.elementFromPoint(innerWidth/2,y);
+  anchor=hit?.closest('main section,main .story-turn');
+ }
+ if(!anchor)return null;
+ return {el:anchor,top:anchor.getBoundingClientRect().top};
+}
+function restoreReadingAnchor(anchor){
+ if(!anchor?.el.isConnected)return;
+ const delta=anchor.el.getBoundingClientRect().top-anchor.top;
+ if(Number.isFinite(delta)&&Math.abs(delta)>.75)window.scrollBy({top:delta,left:0,behavior:'instant'});
+}
+function setLanguage(next,preserveReading=false){
+ if(!locales.includes(next)||lang===next)return;
+ const readingAnchor=preserveReading?captureReadingAnchor():null;
  lang=next;
  document.documentElement.lang=tr('pt-BR','en','es');
  try{localStorage.setItem('marcaum-language',lang)}catch{}
  document.title=tr('MARCAUMDEV / Meu caderno digital','MARCAUMDEV / My digital notebook','MARCAUMDEV / Mi cuaderno digital');
  const description=document.querySelector('meta[name="description"]');
  if(description)description.content=tr('Marcos Vinícius — ciência de dados, desenvolvimento de software e educação tecnológica.','Marcos Vinícius — data science, software development and technology education.','Marcos Vinícius — ciencia de datos, desarrollo de software y educación tecnológica.');
- texts.forEach(item=>item.el.textContent=item[lang]);
- $('#language').textContent=locales[(locales.indexOf(lang)+1)%3].toUpperCase();
- $('#language').setAttribute('aria-label',tr('Switch language','Cambiar a español','Cambiar a portugués'));
+ texts.forEach(item=>putText(item.el,item[lang]));
+ putText($('#language'),locales[(locales.indexOf(lang)+1)%3].toUpperCase());
+ putAttr($('#language'),'aria-label',tr('Switch to English','Cambiar a español','Mudar para português'));
  $('#language').title=tr('Português · English · Español','English · Español · Português','Español · Português · English');
  renderRoute(route,false);renderFigure(figure,false);
- setMotion(motionDisabled);
+ updateMotionLabel();
  $('#theme').setAttribute('aria-label',tr('Mudar tema','Switch theme','Cambiar tema'));
  $('#theme').title=$('#theme').getAttribute('aria-label');
  $('#zoomClose').setAttribute('aria-label',tr('Fechar','Close','Cerrar'));
  $('.masthead nav').setAttribute('aria-label',tr('Navegação','Navigation','Navegación'));
  $('.brand-home').setAttribute('aria-label',tr('Início','Home','Inicio'));
  $('#zoomDialog').setAttribute('aria-label',tr('Figura da pesquisa','Research figure','Figura de la investigación'));
- if($('#zoomDialog').open){const data=figures[figure][lang];$('#zoomTitle').textContent=data[0];$('#zoomImage').alt=data[2];}
+ if($('#zoomDialog').open){const data=figures[figure][lang];putText($('#zoomTitle'),data[0]);putAttr($('#zoomImage'),'alt',data[2]);}
+ descriptions.forEach(item=>putAttr(item.el,item.key,item[lang]));
+ restoreReadingAnchor(readingAnchor);
+ onScroll();
 }
-$('#language').addEventListener('click',()=>setLanguage(locales[(locales.indexOf(lang)+1)%3]));
+$('#language').addEventListener('click',()=>setLanguage(locales[(locales.indexOf(lang)+1)%3],true));
 
 $('#theme').addEventListener('click',()=>{document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';$('#theme').textContent=document.documentElement.dataset.theme==='dark'?'○':'●';try{localStorage.setItem('marcaum-theme',document.documentElement.dataset.theme)}catch{}});
 $('#theme').textContent=document.documentElement.dataset.theme==='dark'?'○':'●';
-function setMotion(disabled){motionDisabled=disabled;onScroll();document.documentElement.classList.toggle('motion-off',disabled);$('#motion').setAttribute('aria-label',disabled?tr('Ativar animações','Enable animations','Activar animaciones'):tr('Pausar animações','Pause animations','Pausar animaciones'));$('#motion').title=$('#motion').getAttribute('aria-label');$('#motion').innerHTML=disabled?'<svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l8 5-8 5Z" fill="currentColor"/></svg>':'<svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10M11 3v10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'}
+function updateMotionLabel(){
+ const button=$('#motion'),label=motionDisabled?tr('Ativar animações','Enable animations','Activar animaciones'):tr('Pausar animações','Pause animations','Pausar animaciones');
+ putAttr(button,'aria-label',label);putAttr(button,'title',label);
+}
+let renderedMotion;
+function setMotion(disabled){
+ motionDisabled=disabled;onScroll();document.documentElement.classList.toggle('motion-off',disabled);
+ updateMotionLabel();
+ if(renderedMotion===disabled)return;
+ renderedMotion=disabled;
+ $('#motion').innerHTML=disabled?'<svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l8 5-8 5Z" fill="currentColor"/></svg>':'<svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10M11 3v10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'}
 $('#motion').addEventListener('click',()=>setMotion(!motionDisabled));matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>setMotion(e.matches));
 // Use layout coordinates so the rotating sheet never moves its own scroll trigger.
 const paper=$('.route-artwork'), chart=$('.figure-border');
@@ -90,11 +190,6 @@ const descriptions=[
 ].map(([selector,en,es])=>{
   const el=$(selector),key=el.tagName==='IMG'?'alt':'aria-label';
   return {el,key,en,es,pt:el.getAttribute(key)};
-});
-$('#language').addEventListener('click',()=>{
-  descriptions.forEach(item=>item.el.setAttribute(item.key,item[lang]));
-  $('#theme').title=$('#theme').getAttribute('aria-label');
-  onScroll();
 });
 let pending=false;function updateScroll(){
   pending=false;
@@ -140,4 +235,4 @@ for(const heading of $$('.grafite')){
     .then(()=>heading.classList.add('ready')).catch(()=>{});
 }
 
-try{const savedLanguage=localStorage.getItem('marcaum-language');if(locales.includes(savedLanguage)&&savedLanguage!=='pt'){setLanguage(savedLanguage);descriptions.forEach(item=>item.el.setAttribute(item.key,item[lang]));}}catch{}
+try{const savedLanguage=localStorage.getItem('marcaum-language');if(locales.includes(savedLanguage)&&savedLanguage!=='pt'){setLanguage(savedLanguage);}}catch{}
