@@ -1,0 +1,44 @@
+/* V9: ink colors sampled conceptually from urban wall painting, not a rainbow UI.
+   The black wall stays constant; each chapter has one local accent. */
+:root{
+  --accent:#00747e;--accent-text:#00606a;--on-accent:#fffaf5;
+  --ink-cyan:#00747e;--ink-pink:#a42f5c;--ink-yellow:#745800;--ink-green:#426f24;
+  --ink-cyan-text:#00606a;--ink-pink-text:#9c244a;--ink-yellow-text:#685000;--ink-green-text:#3d6620;
+}
+html[data-theme=dark]{
+  --accent:#40cddf;--accent-text:#77e5ed;--on-accent:#111519;
+  --ink-cyan:#40cddf;--ink-pink:#f65b8a;--ink-yellow:#f2d755;--ink-green:#b2dd6b;
+  --ink-cyan-text:#77e5ed;--ink-pink-text:#ff93b0;--ink-yellow-text:#f4e083;--ink-green-text:#c7eb91;
+}
+.identity,.feature-window,.atlas{--accent:var(--ink-cyan);--accent-text:var(--ink-cyan-text)}
+.atlas[data-active-route="1"] .atlas-workspace{--accent:var(--ink-pink);--accent-text:var(--ink-pink-text)}
+.atlas[data-active-route="2"] .atlas-workspace{--accent:var(--ink-yellow);--accent-text:var(--ink-yellow-text)}
+.feature-window[data-view=work],#trabalhos{--accent:var(--ink-pink);--accent-text:var(--ink-pink-text)}
+#trajetoria{--accent:var(--ink-yellow);--accent-text:var(--ink-yellow-text)}
+#publicacoes{--accent:var(--ink-green);--accent-text:var(--ink-green-text)}
+#contato{--accent:var(--ink-cyan);--accent-text:var(--ink-cyan-text)}
+.street-tag-svg>g{stroke:var(--accent)}
+.reading-progress{background:linear-gradient(90deg,var(--ink-cyan) 0 29%,var(--ink-pink) 29% 55%,var(--ink-yellow) 55% 78%,var(--ink-green) 78% 100%)}
+.feature-action{box-shadow:4px 4px 0 color-mix(in srgb,var(--accent) 44%,var(--strong))}
+.feature-action:hover{color:var(--on-accent)}
+/* Original colagem aprovada: deixa o papel terracota como uma foto editorial,
+   sem transformar o retrato inteiro em um efeito de cor. */
+.portrait-paper{isolation:isolate}
+.feature-dots i{background:var(--strong)}
+.feature-window[data-view=home] .feature-dots i:first-child,.feature-window[data-view=work] .feature-dots i:last-child{background:var(--accent)}
+.route-identity .route-controls button[data-route-select="0"]{--accent:var(--ink-cyan);--accent-text:var(--ink-cyan-text)}
+.route-identity .route-controls button[data-route-select="1"]{--accent:var(--ink-pink);--accent-text:var(--ink-pink-text)}
+.route-identity .route-controls button[data-route-select="2"]{--accent:var(--ink-yellow);--accent-text:var(--ink-yellow-text)}
+.route-controls button:not([aria-pressed=true]):hover{color:var(--accent-text)}
+.route-controls button[aria-pressed=true]{color:var(--accent-text)}
+.field-top #routeNo{color:var(--accent-text)}
+/* Motion and chapter signage remain locally colored. */
+#trabalhos .field-label,#trabalhos .work-meta,#trabalhos .figure-annotation a{color:var(--accent-text)}
+#trajetoria .year{color:var(--accent-text)}
+#publicacoes .pub-list article>span,#publicacoes .pub-link{color:var(--accent-text)}
+#contato .contact-main h2{color:var(--accent-text)}
+@media(prefers-reduced-motion:reduce){.feature-action{transition:none}}
+/* A wall's pigments stay recognizable before they're selected, while the
+   underline and strong type distinguish the active piece. */
+.route-identity .route-controls button:not([aria-pressed=true]){color:color-mix(in srgb,var(--accent-text) 72%,var(--muted))}
+.route-identity .route-controls button:not([aria-pressed=true])>span:first-child{color:var(--muted)}

@@ -64,12 +64,15 @@
 /* The moving painter is separate from the contact signature. A zero-sized
    viewport anchor can never obstruct a link, focus order, pinch or scroll. */
 .street-3d-follower{
-  display:none;position:fixed;top:0;left:0;width:0;height:0;
+  display:block;visibility:hidden;opacity:0;position:fixed;top:0;left:0;width:0;height:0;
   isolation:auto;z-index:10;pointer-events:none!important;
   transform:translate3d(-999px,-999px,0);
+  transition:opacity .22s ease-out,visibility 0s linear .22s;
 }
 .street-3d-follower *{pointer-events:none!important}
-.street-3d-follower.is-active{display:block}
+.street-3d-follower.is-active{visibility:visible;opacity:1;transition:opacity .16s ease-out,visibility 0s}
+.street-3d-follower.is-active.is-carrying{opacity:.62}
+.street-3d-follower.is-paused{visibility:hidden!important;opacity:0!important;transition:none!important}
 .street-3d-follower-pivot{
   position:absolute;width:0;height:0;top:0;left:0;
   transform:translate3d(var(--street-tip-x,0),var(--street-tip-y,0),0);
@@ -89,7 +92,8 @@
   position:absolute;top:0;left:0;width:var(--street-plume-size,16px);height:4px;
   transform-origin:left center;
   transform:translate(var(--street-tip-x,0),calc(var(--street-tip-y,0) - 2px)) rotate(var(--street-plume-angle,0deg));
-  background:linear-gradient(90deg,var(--accent) 8%,color-mix(in srgb,var(--accent) 50%,transparent) 68%,transparent);
+  background:linear-gradient(90deg,var(--street-pigment,var(--accent)),transparent);
+  background:linear-gradient(90deg,var(--street-pigment,var(--accent)) 8%,color-mix(in srgb,var(--street-pigment,var(--accent)) 50%,transparent) 68%,transparent);
   clip-path:polygon(0 40%,100% 0,100% 100%,0 60%);
   opacity:var(--street-plume-opacity,.3);
 }

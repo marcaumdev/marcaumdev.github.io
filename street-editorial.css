@@ -404,3 +404,154 @@ html[data-theme="dark"] {
   .feature-work .feature-visual .visual-paper { padding: 8px; }
   .field-note .route-artwork { padding: 8px 9px 13px; }
 }
+
+/* V9 — newspaper edition.
+   An inked mural is a small opening exhibit of its own, not a gradient, and the
+   original portraits and research figures remain actual unaltered image files. */
+.feature-window::before {
+  content: "";
+  display: block;
+  width: clamp(280px, 46vw, 590px);
+  max-width: 100%;
+  height: clamp(70px, 9vw, 114px);
+  background: url(media/newsprint-mural.svg) center / 100% 100% no-repeat;
+  transform: rotate(-1.5deg);
+  margin: -7px auto 3px 0;
+  pointer-events: none;
+}
+.feature-home .portrait-art::before {
+  background-image: url(media/newsprint-page.svg), url(media/lambe-wall.svg);
+  background-size: 67% 97%, 100% 100%;
+  background-position: 0 47%, center;
+  background-repeat: no-repeat;
+  opacity: 1;
+}
+.feature-home .portrait-art::after {
+  background-image: url(media/newsprint-strip.svg);
+  width: 35%;
+  height: 13.5%;
+  right: 0;
+  bottom: 2%;
+  opacity: 1;
+}
+/* The physical fragments surround the original composition, never over the
+   portrait itself. A separate spot-ink screen is visible in the background. */
+.feature-home .portrait-art .portrait-paper::before {
+  position: absolute;
+  content: "";
+  z-index: 0;
+  right: 4%;
+  bottom: 7%;
+  width: 75%;
+  height: 71%;
+  background-color: #24231e;
+  -webkit-mask: url(media/newsprint-halftone.svg) center / contain no-repeat;
+  mask: url(media/newsprint-halftone.svg) center / contain no-repeat;
+  opacity: .33;
+  pointer-events: none;
+}
+.feature-home .portrait-art .portrait-paper>span {
+  position: relative;
+  z-index: 1;
+}
+
+/* Each chapter keeps physical newspaper print, with its distinct spot-ink
+   border alongside; avoid flooding the text with decoration. */
+.section.shell::before,
+.contact.shell::before {
+  background-image: url(media/newsprint-strip.svg);
+  width: clamp(128px,21vw,282px);
+  height: clamp(32px,5.5vw,73px);
+  top: 3px;
+  transform: rotate(-3deg);
+  opacity: .98;
+}
+.timeline-section.shell::before {
+  left: 1%;
+  right: auto;
+  transform: rotate(3deg);
+}
+.publications.shell::before {
+  right: 2%;
+  transform: rotate(4deg);
+}
+.contact.shell::before {
+  transform: rotate(-5deg);
+}
+.work.shell::after,.timeline-section.shell::after {
+  position: absolute;
+  content:"";
+  display: block;
+  width: clamp(90px,18vw,220px);
+  height: clamp(70px,11vw,144px);
+  z-index: 0;
+  pointer-events: none;
+  background-color: #f13d91;
+  -webkit-mask: url(media/newsprint-halftone.svg) center/100% 100% no-repeat;
+  mask: url(media/newsprint-halftone.svg) center/100% 100% no-repeat;
+  opacity: .62;
+  right: 2%;
+  top: 6px;
+  transform: translate(13%,-12%) rotate(-8deg);
+}
+.timeline-section.shell::after {
+  left: 0;
+  right: auto;
+  background-color: #ece34a;
+  transform: rotate(4deg) translate(-14%,-11%);
+}
+.work.shell::before,.timeline-section.shell::before { z-index: 1; }
+.work.shell .section-index,.timeline-section.shell .section-index { z-index:2; }
+
+/* The figure has a typeset newsprint mount. Actual axes, labels and pixels
+   are still the original research figure. */
+.figure-explorer .figure-border {
+  background-image:url(media/newsprint-mount.svg);
+  padding: clamp(25px,3.6vw,49px) clamp(22px,3vw,44px) clamp(29px,4vw,53px);
+}
+.figure-explorer .figure-border::before,
+.figure-explorer .figure-border::after {
+  width:clamp(66px,12vw,145px);
+  height:clamp(18px,3vw,34px);
+  background-image:url(media/newsprint-strip.svg);
+  filter:drop-shadow(1px 2px 1px #0004);
+  opacity:1;
+}
+.figure-explorer .figure-border::before {top:-5px;left:clamp(11px,2vw,35px)}
+.figure-explorer .figure-border::after {bottom:-3px;right:clamp(13px,3vw,37px)}
+.feature-work .feature-visual .visual-paper,
+.field-note .route-artwork {
+  background-image:url(media/newsprint-mount.svg);
+}
+.field-note .route-artwork::after {
+  background-image:url(media/newsprint-strip.svg);
+  width:70px;
+  height:20px;
+}
+.field-note .route-artwork figcaption {
+  color:#201f1a;
+}
+@media (min-width: 900px) {
+  .feature-window::before {
+    /* First-fold vignette, beside the art rather than sacrificing the cover's
+       first screen with a second full-height poster. */
+    width:clamp(305px,41vw,555px);
+    height:clamp(72px,8.2vw,111px);
+    margin:-10px auto 2px 1%;
+  }
+}
+@media(max-width: 740px) {
+  .feature-window::before {
+    width:100%;
+    height:clamp(76px,24vw,102px);
+    margin:2px 0 6px;
+    transform:rotate(-.7deg);
+  }
+  .feature-home .portrait-art::before { background-size:70% 97%,100% 100%; }
+  .feature-home .portrait-art::after { width:36%;height:12%; }
+  .section.shell::before,.contact.shell::before { width:133px;height:32px;top:4px; }
+  .work.shell::after,.timeline-section.shell::after { width:104px;height:54px;top:0;opacity:.65; }
+  .figure-explorer .figure-border { padding:24px 14px 29px; }
+  .figure-explorer .figure-border::before,.figure-explorer .figure-border::after { width:70px;height:20px; }
+  .field-note .route-artwork {padding-top:13px;padding-bottom:20px}
+}

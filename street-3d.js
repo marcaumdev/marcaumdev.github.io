@@ -118,39 +118,88 @@
       pivot.append(fallback);
     }
     follower.append(plume,pivot);document.body.append(follower);
-    const hideFollower=()=>{follower.classList.remove('is-active')};
+    // Position and nozzle use a short critically-damped hand motion. A single
+    // bounded frame loop runs only while there is a moving paint destination.
+    let desired=null, shown=null, followFrame=0, followAt=0, restTimer=0;
+    const stopFrame=()=>{if(followFrame)cancelAnimationFrame(followFrame);followFrame=0;followAt=0};
+    const clearRest=()=>{clearTimeout(restTimer);restTimer=0};
+    function hideFollower(immediate=false){
+      clearRest();
+      if(immediate){
+        stopFrame();desired=null;shown=null;
+        follower.classList.add('is-paused');follower.classList.remove('is-active','is-carrying');
+      }else{
+        // Spray already holds its leader for 250ms. This small grace period
+        // bridges a line change, without extending idle visibility too long.
+        restTimer=setTimeout(()=>{follower.classList.remove('is-active','is-carrying');stopFrame();desired=null;shown=null},85);
+      }
+    }
+    const shortest=(from,to)=>((to-from+540)%360+360)%360-180;
+    const approach=(from,to,amount,limit=Infinity)=>from+Math.max(-limit,Math.min(limit,(to-from)*amount));
+    const place=(state,aim)=>{
+      const tipX=aim.x-state.x,tipY=aim.y-state.y;
+      const nozzleDX=state.nx-state.x,nozzleDY=state.ny-state.y;
+      const vx=tipX-nozzleDX,vy=tipY-nozzleDY;
+      const distance=Math.hypot(vx,vy);
+      const carrying=Math.hypot(aim.nx-state.nx,aim.ny-state.ny)>Math.max(60,innerWidth*.07);
+      follower.style.transform='translate3d('+state.x+'px,'+state.y+'px,0)';
+      follower.style.setProperty('--street-tip-x',nozzleDX+'px');
+      follower.style.setProperty('--street-tip-y',nozzleDY+'px');
+      follower.style.setProperty('--street-nozzle-heading',state.angle+'deg');
+      follower.style.setProperty('--street-can-scale',state.scale);
+      follower.style.setProperty('--street-plume-size',Math.min(56,distance)+'px');
+      follower.style.setProperty('--street-plume-angle',(Math.atan2(vy,vx)*180/Math.PI)+'deg');
+      follower.style.setProperty('--street-plume-opacity',carrying?0:distance>50?.16:.33);
+      follower.classList.toggle('is-carrying',carrying);
+    };
+    function follow(now){
+      followFrame=0;
+      if(!desired||!shown||motionOff()||document.hidden){hideFollower(true);return}
+      const dt=followAt?Math.min(35,Math.max(8,now-followAt)):16.7; followAt=now;
+      // Time constant 72ms: near completion in ~210ms; velocity is capped
+      // to avoid teleporting from one independently painted element to another.
+      const amount=1-Math.exp(-dt/72);
+      const limit=(innerWidth<560?.82:1.12)*dt;
+      shown.x=approach(shown.x,desired.x,amount,limit);shown.y=approach(shown.y,desired.y,amount,limit);
+      shown.nx=approach(shown.nx,desired.nx,amount,limit);shown.ny=approach(shown.ny,desired.ny,amount,limit);
+      shown.angle=approach(shown.angle,shown.angle+shortest(shown.angle,desired.angle),amount,dt*.95);
+      shown.scale=approach(shown.scale,desired.scale,amount);
+      const moving=Math.hypot(shown.x-desired.x,shown.y-desired.y,shown.nx-desired.nx,shown.ny-desired.ny)>.45
+        ||Math.abs(shortest(shown.angle,desired.angle))>.5||Math.abs(shown.scale-desired.scale)>.003;
+      if(!moving){shown={...desired};followAt=0}
+      place(shown,desired);
+      if(moving)followFrame=requestAnimationFrame(follow);
+    }
     window.addEventListener('portfolio:spray-tip',event=>{
       const tip=event.detail||{};
-      if(!tip.active||motionOff()||document.hidden){hideFollower();return}
+      if(motionOff()||document.hidden){hideFollower(true);return}
+      if(!tip.active){hideFollower();return}
       if(!Number.isFinite(tip.x)||!Number.isFinite(tip.y)||tip.x<0||tip.y<0||tip.x>innerWidth||tip.y>innerHeight){hideFollower();return}
+      clearRest();
       const dir=tip.direction<0?-1:1;
       const hasLine=Number.isFinite(tip.lineTop)&&Number.isFinite(tip.lineBottom);
       const fontSize=hasLine?Math.max(12,tip.lineBottom-tip.lineTop):tip.target?.nodeType===1?parseFloat(getComputedStyle(tip.target).fontSize)||18:18;
-      const scale=fontSize<24?(innerWidth<560?.25:.30):(innerWidth<560?.32:.38);
-      // Keep the metal body out of the line being painted. The short nozzle-to-
-      // glyph gap is bridged by a faint plume, preserving the artist's actual tip.
+      const scale=fontSize<24?(innerWidth<560?.28:.33):(innerWidth<560?.36:.42);
       const clearance=Math.min(36,Math.max(11,fontSize*.52));
-      const top=Number.isFinite(tip.lineTop)?tip.lineTop:tip.y-clearance;
-      const bottom=Number.isFinite(tip.lineBottom)?tip.lineBottom:tip.y+clearance;
-      const paintFromAbove=top>72||bottom>innerHeight-72;
-      const nozzleY=Math.max(8,Math.min(innerHeight-8,paintFromAbove?Math.min(tip.y-11,top-4):Math.max(tip.y+11,bottom+4)));
-      const travelX=dir>0?-9:9;
-      const nozzleX=Math.max(12,Math.min(innerWidth-12,tip.x+travelX));
+      const top=hasLine?tip.lineTop:tip.y-clearance,bottom=hasLine?tip.lineBottom:tip.y+clearance;
+      // Keep the body out of the active line, and maintain the same side over
+      // most of a stroke. The tip is connected by a short physical spray plume.
+      const fromAbove=top>82||bottom>innerHeight-82;
+      const nozzleY=Math.max(8,Math.min(innerHeight-8,fromAbove?Math.min(tip.y-11,top-4):Math.max(tip.y+11,bottom+4)));
+      const nozzleX=Math.max(12,Math.min(innerWidth-12,tip.x+(dir>0?-9:9)));
       const vx=tip.x-nozzleX,vy=tip.y-nozzleY;
-      const angle=Math.atan2(vy,vx)*180/Math.PI+90;
-      // Transform-only per paint frame: no left/top or separate animations.
-      follower.style.transform='translate3d('+tip.x+'px,'+tip.y+'px,0)';
-      follower.style.setProperty('--street-tip-x',(nozzleX-tip.x)+'px');
-      follower.style.setProperty('--street-tip-y',(nozzleY-tip.y)+'px');
-      follower.style.setProperty('--street-nozzle-heading',angle+'deg');
-      follower.style.setProperty('--street-can-scale',scale);
-      follower.style.setProperty('--street-plume-size',Math.hypot(vx,vy)+'px');
-      follower.style.setProperty('--street-plume-angle',(Math.atan2(vy,vx)*180/Math.PI)+'deg');
-      follower.style.setProperty('--street-plume-opacity',Math.abs(nozzleY-tip.y)>50?.16:.33);
+      desired={x:tip.x,y:tip.y,nx:nozzleX,ny:nozzleY,angle:Math.atan2(vy,vx)*180/Math.PI+90,scale};
+      if(typeof tip.color==='string'&&CSS.supports('color',tip.color))follower.style.setProperty('--street-pigment',tip.color);
+      else follower.style.removeProperty('--street-pigment');
+      if(!shown){
+        shown={...desired};place(shown,desired);
+        follower.classList.remove('is-paused','is-carrying');
+      }
       follower.classList.add('is-active');
+      if(!followFrame)followFrame=requestAnimationFrame(follow);
     },{passive:true});
-    document.addEventListener('visibilitychange',()=>{if(document.hidden)hideFollower()});
-    reduced.addEventListener?.('change',()=>{if(motionOff())hideFollower()});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)hideFollower(true)});
+    reduced.addEventListener?.('change',()=>{if(motionOff())hideFollower(true)});
     // Real research images are already laid out like pasted, loose print sheets.
     // Give their stack a purpose: turn it to see the second actual graph before
     // entering the project, on pointer, touchscreen or keyboard.
@@ -187,7 +236,7 @@
         ],{duration:520,easing:'cubic-bezier(.22,.73,.28,1)'});
       }).observe(chart,{attributes:true,attributeFilter:['src']});
     }
-    new MutationObserver(()=>{updateText();syncSheetText();if(motionOff()){hover=0;setAngle();hideFollower();paperMotion?.cancel()}}).observe(document.documentElement,{attributes:true,attributeFilter:['class','lang']});
+    new MutationObserver(()=>{updateText();syncSheetText();if(motionOff()){hover=0;setAngle();hideFollower(true);paperMotion?.cancel()}}).observe(document.documentElement,{attributes:true,attributeFilter:['class','lang']});
     reduced.addEventListener?.('change',()=>{if(motionOff())paperMotion?.cancel()});
   };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();

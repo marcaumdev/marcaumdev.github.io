@@ -3,6 +3,7 @@
 <defs>
  <pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1.2" fill="#e8dbc5" opacity=".6"/><circle cx="5" cy="5" r=".7" fill="#e8dbc5" opacity=".4"/></pattern>
  <pattern id="darker" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#241e1b" opacity=".65"/><circle cx="6" cy="6" r=".8" fill="#241e1b" opacity=".35"/></pattern>
+ <pattern id="newsprint" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 1.3h5M0 3.9h5" stroke="#e8dbc5" stroke-width=".38" opacity=".65"/></pattern>
  <pattern id="grid" width="29" height="29" patternUnits="userSpaceOnUse"><path d="M29 0H0v29" fill="none" stroke="#e8dbc5" stroke-width="1" opacity=".28"/></pattern>
  <clipPath id="paper"><path d="m36 28 50 9 44-8 35 9 34-8 56 8 45-10 39 5 37-6 55 8 40-9 62 8 32-7-4 24 9 19-9 30 5 21-4 30 8 29-8 32 8 44-7 25 8 35-11 28-29-6-21 9-42-7-40 5-35-3-33 10-41-7-43 4-34-6-37 4-53-10-33 8-35-7-39 5 4-38-9-22 7-29-7-26 6-26-9-39 7-29-5-27 6-20-5-30 6-23Z"/></clipPath>
  <clipPath id="sun"><circle cx="418" cy="132" r="74"/></clipPath>
@@ -10,6 +11,7 @@
 <g clip-path="url(#paper)">
  <path fill="#241e1b" d="M0 0h600v400H0z"/>
  <path fill="url(#grid)" d="M20 18h550v365H20z"/>
+ <path d="M40 285 132 290l-8 67-87-6zM512 64l54 5-8 104-50-4z" fill="url(#newsprint)" opacity=".38"/>
  <!-- atlas-like contour prints, large and organic -->
  <g fill="none" stroke="#e9dfcc" stroke-linecap="round" stroke-width="1.5" opacity=".48">
   <path d="M-10 116c71-79 148-77 207-1 43 55 89 51 116 28 27-24 48-31 97-6 50 27 92 11 184-54"/>
@@ -23,27 +25,28 @@
  </g>
  <!-- Sun as rough overprinted circular area of pigment -->
  <circle cx="424" cy="137" r="77" fill="#e6d6ba" opacity=".57" transform="translate(-5 -5)"/>
- <circle cx="418" cy="132" r="74" fill="#c65b3d"/>
- <g clip-path="url(#sun)"><path fill="url(#darker)" d="M340 54h155v156H340z"/><path d="M325 173q95 45 188-39M327 190q90 44 190-42" stroke="#241e1b" stroke-width="5" opacity=".55" fill="none"/></g>
+ <circle cx="418" cy="132" r="74" fill="#ed3b94"/>
+ <g clip-path="url(#sun)"><path fill="url(#darker)" d="M340 54h155v156H340z"/><path d="M325 173q95 45 188-39M327 190q90 44 190-42" stroke="#241e1b" stroke-width="5" opacity=".55" fill="none"/></g><!-- bright ink bleed around the sun edge -->
+ <path d="M472 77q22 25 23 57m-4 10-2 14m-128 28q22 17 55 18" fill="none" stroke="#f548a2" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="18 6 2 8" opacity=".74"/>
  <!-- River, descending through the print -->
- <path d="M88-15C43 38 168 54 173 105S36 159 72 222s155 31 205 75 14 101-21 120" stroke="#bd5539" stroke-width="44" stroke-linecap="round" fill="none" transform="translate(8 3)"/>
+ <path d="M88-15C43 38 168 54 173 105S36 159 72 222s155 31 205 75 14 101-21 120" stroke="#e62988" stroke-width="44" stroke-linecap="round" fill="none" transform="translate(8 3)"/>
  <path d="M88-15C43 38 168 54 173 105S36 159 72 222s155 31 205 75 14 101-21 120" stroke="#eadfc9" stroke-width="33" stroke-linecap="round" fill="none"/>
  <path d="M88-15C43 38 168 54 173 105S36 159 72 222s155 31 205 75 14 101-21 120" stroke="#241e1b" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 7" fill="none"/>
  <!-- dark inky histogram, irregular and large -->
  <g transform="translate(330 210) rotate(-8 100 68)">
   <path d="M-6 129h228l-1 17H-4z" fill="#e8dbc5"/>
-  <path d="M8 102l26-1 1 25H8zM44 75l26-1 1 53H44zM78 85l27-2 1 42H77zM114 41l28 1 1 83h-29zM151 58l24-1 2 68h-27zM184 8l26 2-1 117h-27z" fill="#c65b3d" stroke="#e8dbc5" stroke-width="2"/>
+  <path d="M8 102l26-1 1 25H8zM44 75l26-1 1 53H44zM78 85l27-2 1 42H77zM114 41l28 1 1 83h-29zM151 58l24-1 2 68h-27zM184 8l26 2-1 117h-27z" fill="#ed3b94" stroke="#e8dbc5" stroke-width="2"/>
   <path d="M16 101h11v26H16zM51 77h13v49H51zM86 87h12v39H86zM122 43h12v83h-12zM158 59h12v69h-12zM193 11h10v115h-10z" fill="url(#dots)" opacity=".8"/>
   <path d="m8 89 47-39 37 13 37-40 33 11 36-44" stroke="#e8dbc5" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
   <g fill="#e8dbc5"><circle cx="8" cy="89" r="4"/><circle cx="55" cy="50" r="4"/><circle cx="92" cy="63" r="4"/><circle cx="129" cy="23" r="4"/><circle cx="162" cy="34" r="4"/><circle cx="198" cy="-10" r="4"/></g>
  </g>
  <!-- sample pins and crosshairs -->
- <g fill="#bf5b3e" stroke="#e8dbc5" stroke-width="3">
+ <g fill="#ef328d" stroke="#e8dbc5" stroke-width="3">
   <circle cx="152" cy="73" r="8"/><circle cx="91" cy="180" r="8"/><circle cx="196" cy="261" r="8"/>
  </g>
  <g stroke="#e8dbc5" fill="none" stroke-width="2"><path d="M152 51v10m-20 12h9m22 0h13m-24 11v12M91 158v10m-22 12h11m22 0h12m-23 11v10M196 239v10m-22 12h11m22 0h12m-23 11v10"/></g>
  <!-- map coordinates/three crosses, grease pencil -->
- <path d="m216 50 11 16m-12-7 15-4M273 105l12 16m-12-8 16-4M541 180l10 16m-13-8 17-5" stroke="#c65b3d" stroke-width="4" fill="none" stroke-linecap="round"/>
+ <path d="m216 50 11 16m-12-7 15-4M273 105l12 16m-12-8 16-4M541 180l10 16m-13-8 17-5" stroke="#ed3b94" stroke-width="4" fill="none" stroke-linecap="round"/>
  <path d="M26 40l55 3m-47 9 21 2M496 343l67 8m-53-16 46 8M39 352l82 6" stroke="#e8dbc5" stroke-width="4" stroke-dasharray="3 5 12 3" opacity=".5" fill="none"/>
  <path fill="url(#dots)" opacity=".65" d="M33 42h55v28H33zM525 86h49v66h-49zM88 328h69v38H88z"/>
 </g>

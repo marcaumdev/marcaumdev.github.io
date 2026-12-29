@@ -24,9 +24,11 @@
   const defs=make('defs');defsSvg.append(defs);document.body.append(defsSvg);
   const canvas=document.createElement('canvas'); canvas.className='spray-air';canvas.setAttribute('aria-hidden','true');document.body.append(canvas);
   const ctx=canvas.getContext('2d');
-  let dpr=1, viewW=0, viewH=0, activeFrame=0, uid=0, lastFrame=0, pigment='#d68a68';
+  let dpr=1, viewW=0, viewH=0, activeFrame=0, uid=0, lastFrame=0, pigment='#e98c68';
   const records=new Map(), particles=[];
   let lastDetail=null, lastScroll=scrollY, scrollChanged=false;
+  let leaderTarget=null, leaderLastMotion=-Infinity, lastMotion=-Infinity;
+  const HOLD_MS=260, HANDOFF_MS=115;
   const enabled=()=>!reduce.matches&&!root.classList.contains('motion-off')&&!document.hidden;
   const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
   const num=n=>Number(n.toFixed(4));
@@ -94,7 +96,7 @@
       d+='M-.04 '+yval(l.y)+'H'+xval(x-edge*.2);
       const segments=Math.max(8,Math.min(24,Math.ceil(rh/4)));
       for(let s=0;s<=segments;s++){
-        const ry=s/segments, wave=jitter(s,rec.seed+i*7+Math.floor(progress*96));
+        const ry=s/segments, wave=jitter(s,rec.seed+i*7+progress*6.5);
         const bell=1-Math.abs(2*ry-1);
         const px=x+(bell*.52+.06+wave*.52)*edge;
         d+='L'+xval(px)+' '+yval(l.y+ry*rh);
@@ -113,6 +115,10 @@
     rec.path.setAttribute('d',d);
     return point;
   }
+  function localInk(rec){
+    const style=getComputedStyle(rec.el);
+    return {accent:style.getPropertyValue('--accent').trim()||pigment,ink:style.color};
+  }
   function emit(rec,point,dt){
     if(!ctx||!point||particles.length>170)return;
     const r=rec.el.getBoundingClientRect();
@@ -121,13 +127,13 @@
     if(dt>55)return;
     const spread=clamp(point.height*.55,9,47);
     const count=clamp(Math.round((point.edge+point.height*.09)*dt/16),4,14);
-    const primary=rec.pigment;
+    const {ink:primary,accent:localAccent}=localInk(rec);
     for(let i=0;i<count;i++){
       const rand=Math.random(), angle=Math.random()*Math.PI*2, radial=Math.random()**.7;
       particles.push({x:x+Math.cos(angle)*point.edge*radial*1.6+point.edge*.34,y:y+Math.sin(angle)*spread*radial,
         vx:(Math.random()-.3)*point.edge*1.4,vy:(Math.random()-.48)*point.edge*2.8,
         age:0,life:180+Math.random()*230,r:clamp((.55+rand*point.edge*.13),.45,2.7),
-        alpha:.17+Math.random()*.54,color:i%5===0?primary:pigment});
+        alpha:.17+Math.random()*.54,color:i%4===0?primary:localAccent});
     }
   }
   /* Scroll-linked state: every section paints as it reaches the lower reading
@@ -152,7 +158,24 @@
     window.dispatchEvent(new CustomEvent('portfolio:spray-tip',{detail}));
   }
   function quietTip(){
-    if(lastDetail?.active)emitTip({...lastDetail,active:false});
+    if(lastDetail?.active)emitTip({...lastDetail,active:false,moving:false});
+    leaderTarget=null;leaderLastMotion=-Infinity;lastMotion=-Infinity;
+  }
+  // A critically-damped, no-overshoot catch-up toward the exact scroll
+  // target. Bound the stroke speed separately from the scroll wheel speed:
+  // big sweeps never expose an entire headline in one browser frame.
+  function easeProgress(rec,goal,dt,b,header){
+    const prev=rec.progress;
+    if(prev===null||!Number.isFinite(prev))return goal;
+    if(prev>=.998&&goal>.976)return 1;
+    if(prev<=.002&&goal<.016)return 0;
+    if(Math.abs(goal-prev)<.004)return goal;
+    const fontDuration=rec.stencil?760:390;
+    const reading=goal===1&&b.top<header+Math.min(130,innerHeight*.19);
+    const duration=reading?Math.min(fontDuration,210):fontDuration;
+    const tau=reading?50:(rec.stencil?140:100);
+    const maxStep=dt/duration, diff=goal-prev;
+    return clamp(prev+Math.sign(diff)*Math.min(Math.abs(diff),Math.abs(diff)*(1-Math.exp(-dt/tau)),maxStep),0,1);
   }
   function wake(){
     if(activeFrame)return;
@@ -195,15 +218,23 @@
       if(!measurable(rec.el)){release(rec);rec.progress=null;continue}
       const b=rec.el.getBoundingClientRect();rec.header=header;
       if(movingScroll)rec.burst=null;
-      const {progress,busy:animating}=prepare(rec,b,now);
+      const {progress:goal,busy:animating}=prepare(rec,b,now);
       busy=busy||animating;
-      const visible=(b.top<innerHeight+4&&b.bottom>header-8&&b.left<innerWidth&&b.right>0)||rec.brand;
-      const previous=rec.progress;rec.progress=progress;
+      // Keep a small overscan buffer so a wheel notch at the viewport edge
+      // doesn't repeatedly destroy/recreate the same mask.
+      const visible=(b.top<innerHeight+100&&b.bottom>header-115&&b.left<innerWidth+16&&b.right>-16)||rec.brand;
+      const previous=rec.progress;
       if(!visible){
-        release(rec);
-        rec.el.classList.remove('spray-painted');
+        rec.progress=goal;rec.point=null;
+        if(rec.mask)release(rec);
+        rec.el.classList.toggle('spray-painted',goal>=.99);
         continue;
       }
+      const progress=easeProgress(rec,goal,delta,b,header);
+      rec.progress=progress;
+      /* Continue settling even when the next wheel event hasn't arrived yet.
+         Dead-band near the endpoints prevents repeated mask toggling. */
+      if(Math.abs(goal-progress)>.004&&!(progress>=.998&&goal>.976)&&!(progress<=.002&&goal<.016))busy=true;
       const metrics=(progress>0&&progress<1||previous!==null&&Math.abs(progress-previous)>.001)?getMetrics(rec,b):null;
       passes.push({rec,b,progress,previous,metrics});
     }
@@ -212,7 +243,8 @@
     for(const {rec,b,progress,previous,metrics} of passes){
       const changed=previous===null?0:progress-previous;
       if(progress>=.999){
-        release(rec);rec.el.classList.add('spray-painted');rec.lastApplied=1;
+        if(rec.mask)release(rec);
+        rec.el.classList.add('spray-painted');rec.lastApplied=1;
       }else if(metrics||getMetrics(rec,b)){
         if(!rec.mask)makeMask(rec);
         rec.el.classList.add('spray-active');rec.el.classList.remove('spray-waiting','spray-painted');
@@ -231,16 +263,37 @@
           // Follow one physically coherent can; prioritize the biggest letter
           // or the line already receiving paint when multiple texts overlap.
           const weight=(rec.stencil?3.0:1)+(rec.hero?1.35:0)+(lastDetail?.target===rec.el ? .7 : 0)+Math.min(1,Math.abs(changed)*5);
-          candidates.push({rec,point,weight,detail:{x,y,angle:direction>0?0:180,progress,active:true,direction,target:rec.el,lineTop:b.top+point.lineTop,lineBottom:b.top+point.lineBottom}});
+          candidates.push({rec,point,weight,detail:{x,y,angle:direction>0?0:180,progress,active:true,moving:true,direction,target:rec.el,lineTop:b.top+point.lineTop,lineBottom:b.top+point.lineBottom}});
         }
       }
     }
     candidates.sort((a,b)=>b.weight-a.weight);
-    if(candidates.length){
-      const leader=candidates[0];emitTip(leader.detail);
-      // Only spray forward; rolling upward retracts the stencil and particles
-      // instead of pretending that paint is landing while it is disappearing.
+    // A real can can't split between two nozzles. Keep its current target
+    // while that target still moves, then permit a brief handoff without
+    // issuing an active:false/true flash between scroll events.
+    let leader=candidates.find(c=>c.rec.el===leaderTarget);
+    const previousPass=passes.find(p=>p.rec.el===leaderTarget);
+    const previousPoint=previousPass?.rec.point;
+    const holdVisible=previousPass&&previousPoint&&
+      previousPass.b.top<innerHeight+45&&previousPass.b.bottom>header-20;
+    if(!leader&&candidates.length&&(!holdVisible||now-leaderLastMotion>=HANDOFF_MS))leader=candidates[0];
+    if(leader){
+      leaderTarget=leader.rec.el;leaderLastMotion=now;lastMotion=now;
+      const ink=localInk(leader.rec);
+      emitTip({...leader.detail,color:ink.accent,inkColor:ink.ink});
       if(leader.detail.direction>0)emit(leader.rec,leader.point,delta);
+    }else if(lastDetail?.active&&(now-lastMotion<HOLD_MS||busy)){
+      // During wheel e.g. 60ms gaps and settling, the can holds its place on
+      // the last glyph, follows the page coordinates, but emits no extra mist.
+      if(holdVisible){
+        const p=previousPass, pt=previousPoint;
+        emitTip({...lastDetail,x:p.b.left+pt.x,y:p.b.top+pt.y,
+          lineTop:p.b.top+pt.lineTop,lineBottom:p.b.top+pt.lineBottom,
+          progress:p.progress,active:true,moving:false});
+      }
+      // A visible hold needs a frame to expire even if the wheel is quiet.
+      if(now-lastMotion<HOLD_MS)busy=true;
+      else if(!candidates.length)quietTip();
     }else quietTip();
     if(ctx&&(particles.length||canvas.classList.contains('spray-air-active'))){
       if(viewW!==innerWidth||viewH!==innerHeight)sizeCanvas();
@@ -256,7 +309,7 @@
       }
       ctx.globalAlpha=1;
     }
-    if(busy||particles.length||candidates.length)activeFrame=requestAnimationFrame(frame);
+    if(busy||particles.length||candidates.length||lastDetail?.active)activeFrame=requestAnimationFrame(frame);
     else canvas.classList.remove('spray-air-active');
   }
   function add(el){

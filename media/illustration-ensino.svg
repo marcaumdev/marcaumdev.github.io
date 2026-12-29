@@ -2,25 +2,28 @@
 <title id="t">Ensino e troca de conhecimento</title><desc id="d">Ilustração editorial: uma mão mostra um desenho feito a giz, com fios e anotações em um caderno aberto.</desc>
 <defs>
  <pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="1" cy="2" r="1.1" fill="#201a17" opacity=".45"/><circle cx="5" cy="6" r=".65" fill="#201a17" opacity=".42"/></pattern>
+ <pattern id="newsprint" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 1.3h4M0 3.3h4" stroke="#201b18" stroke-width=".4" opacity=".65"/></pattern>
  <pattern id="sleeve" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-20)"><path d="M0 0v10" stroke="#e8dbc5" stroke-width="1.7" opacity=".45"/></pattern>
  <clipPath id="paper"><path d="m27 44 38 2 33-7 45 6 39-9 39 4 49-11 38 6 36-6 39 8 44-6 42 9 31-5 40 3 27-6-5 27 7 28-4 22 5 31-8 31 8 25-6 30 8 31-9 28 4 34-7 25-30-1-29 8-37-7-43 9-31-2-39 8-27-8-48 5-23-7-41 8-25-7-40 6-38-9-33 7-27-10-32 5 6-32-5-25 5-22-7-31 7-30-4-34 6-26-7-30 7-32-6-27Z"/></clipPath>
 </defs>
 <g clip-path="url(#paper)">
- <path d="M0 0h600v400H0z" fill="#bd573a"/>
+ <path d="M0 0h600v400H0z" fill="#e4ed36"/>
  <path fill="url(#dots)" d="M0 0h93v400H0zM508 0h92v400h-92z"/>
  <path d="M-30 296 634 147v32L-30 331ZM-30 339 634 192v5L-30 348Z" fill="#221d1a" opacity=".26"/>
+ <path d="M22 55l70-5v98l-71 5zM514 266l63-16v94l-62 16z" fill="url(#newsprint)" opacity=".48"/>
  <!-- chalkboard ripped from a larger poster -->
  <g transform="translate(115 67) rotate(-5 210 115)">
   <path d="M0 5 404 0l16 11-4 225-405 7-9-12Z" fill="#e8dbc5" transform="translate(11 9)"/>
+  <path d="M1 5 404 0l16 11-4 225" stroke="#d7de20" transform="translate(-5 -4)" stroke-width="4" fill="none" opacity=".65"/>
   <path d="m0 5 404-5 16 11-4 225-405 7-9-12Z" fill="#241e1b" stroke="#e8dbc5" stroke-width="5"/>
   <path d="m16 18 387-4-1 204-385 8z" fill="none" stroke="#e8dbc5" stroke-width="2" stroke-dasharray="3 6 19 5" opacity=".5"/>
   <!-- hand-made schema: oversized circle, arrow, sketches -->
   <path d="M70 68Q95 39 136 57 170 69 161 108 148 141 111 143 73 147 57 119 41 90 70 68Z" fill="none" stroke="#e8dbc5" stroke-width="5" stroke-linecap="round"/>
   <path d="m94 82 19 17-19 18m24-35 18 35" fill="none" stroke="#e8dbc5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M164 102q51-21 87 5m-15-20 17 21-23 6" fill="none" stroke="#c65b3d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M164 102q51-21 87 5m-15-20 17 21-23 6" fill="none" stroke="#d7de20" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="m274 57 78-3 1 42-80 1Zm4 55 78-2 1 40-80 2Z" fill="none" stroke="#e8dbc5" stroke-width="4" stroke-linejoin="round"/>
   <path d="M290 68h48m-48 11h36m-34 44h48m-48 12h27M66 167l112-2m-113 12 86-1m-85 12 48-2" fill="none" stroke="#e8dbc5" stroke-width="3" stroke-linecap="round" opacity=".8"/>
-  <path d="M314 97v13m-15-12h31M217 164v38m-21-19 40-1m-34-14 29 29m-28 0 26-30" stroke="#c65b3d" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <path d="M314 97v13m-15-12h31M217 164v38m-21-19 40-1m-34-14 29 29m-28 0 26-30" stroke="#d7de20" stroke-width="3" stroke-linecap="round" fill="none"/>
   <path d="m29 30 7 13m-12-6 17-4m344 140 8 13m-14-6 21-4" stroke="#e8dbc5" stroke-width="2" opacity=".5" fill="none"/>
  </g>
  <!-- open zine notebook coming from bottom left -->
@@ -28,7 +31,7 @@
   <path d="M4 15Q62-5 114 18q46-26 122-12l-5 93q-51-13-117 18-48-28-111-15Z" fill="#201b18" transform="translate(6 7)"/>
   <path d="M4 15Q62-5 114 18q46-26 122-12l-5 93q-51-13-117 18-48-28-111-15Z" fill="#e8dbc5" stroke="#201b18" stroke-width="4"/>
   <path d="M113 20v95m-91-74q38-12 75 4m-76 11q39-10 75 5m-76 10q34-8 76 8m42-42q48-14 77-10m-76 25q41-12 74-9m-72 25 68-9" stroke="#201b18" stroke-width="2.7" fill="none" stroke-linecap="round"/>
-  <path d="M138 80q37-10 68-13" stroke="#bd573a" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M138 80q37-10 68-13" stroke="#e4ed36" stroke-width="7" fill="none" stroke-linecap="round"/>
  </g>
  <!-- teacher's hand, chalk pinch, rising from lower right -->
  <g transform="translate(322 174) rotate(6 130 110)">
@@ -37,10 +40,10 @@
   <path d="M163 183q-23-26-39-36l-30-15-20-24-37-55q-7-11 1-16 7-4 14 3l44 46-17-43q-5-11 4-15 8-3 14 7l27 47 1-37q1-12 11-12 9 0 12 11l5 39 10-24q6-12 15-7 9 5 6 17l-5 37 10 5q13 11 16 32 4 22-8 38l-35 39Z" fill="#e8dbc5" stroke="#201b18" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M97 86q16 14 20 30m7-33 9 20m16-23 2 19m24 9q-18 4-32 23 19-5 30 6m-42 8q18 5 31 21" stroke="#201b18" stroke-width="2.7" fill="none" stroke-linecap="round"/>
   <path d="m48 34-26-31-8 5 26 33Z" fill="#fff6de" stroke="#201b18" stroke-width="2"/>
-  <path d="M20 13 40 35" stroke="#c65b3d" stroke-width="3" opacity=".7"/>
+  <path d="M20 13 40 35" stroke="#d7de20" stroke-width="3" opacity=".7"/>
  </g>
  <!-- hand painted sparks/traces placed on edges -->
- <g stroke="#e8dbc5" stroke-width="4" fill="none" stroke-linecap="round"><path d="M49 95l19-10m-10 31 22-3m-24 16-12 18M521 53l13-19m-2 29 23-7m-21 20 23 8M65 228l13-15m-2 24 19 5"/></g>
+ <g stroke="#201b18" stroke-width="4" fill="none" stroke-linecap="round"><path d="M49 95l19-10m-10 31 22-3m-24 16-12 18M521 53l13-19m-2 29 23-7m-21 20 23 8M65 228l13-15m-2 24 19 5"/></g>
  <path d="M19 58l47-13m-31 24 24-7m466 290 56-18M38 352l47-15" stroke="#241e1b" stroke-width="3" stroke-dasharray="2 4 10 3" fill="none" opacity=".6"/>
 </g>
 </svg>
