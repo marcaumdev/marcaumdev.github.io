@@ -83,11 +83,12 @@
       solid.style.setProperty('--street-angle',String(-4+turns*120+(motionOff()?0:hover))+'deg');
     }
     const updateText=()=>{
-      const en=document.documentElement.lang.toLowerCase().startsWith('en');
+      const language=document.documentElement.lang.toLowerCase();
+      const en=language.startsWith('en'),es=language.startsWith('es');
       edition.textContent=en?'INK / 001':'TINTA / 001';
-      hint.textContent=support?(en?'Turn the can · detail':'Gire a lata · detalhe'):(en?'Digital mural':'Mural digital');
-      control.setAttribute('aria-label',en?'Turn the three-dimensional spray paint can':'Girar a lata de tinta tridimensional');
-      control.title=en?'Turn the can':'Girar a lata';
+      hint.textContent=support?(en?'Turn the can · detail':es?'Gira el aerosol · detalle':'Gire a lata · detalhe'):(en?'Digital mural':'Mural digital');
+      control.setAttribute('aria-label',en?'Turn the three-dimensional spray paint can':es?'Girar el aerosol de pintura tridimensional':'Girar a lata de tinta tridimensional');
+      control.title=en?'Turn the can':es?'Girar el aerosol':'Girar a lata';
     };
     updateText();setAngle();
     if(support){
@@ -209,10 +210,11 @@
     let turnSheet=null;
     const syncSheetText=()=>{
       if(!turnSheet)return;
-      const en=document.documentElement.lang.toLowerCase().startsWith('en');
+      const language=document.documentElement.lang.toLowerCase();
+      const en=language.startsWith('en'),es=language.startsWith('es');
       const flipped=stack.classList.contains('street-sheet-reversed');
-      turnSheet.textContent=flipped?(en?'Front sheet ↺':'Folha anterior ↺'):(en?'Next sheet ↻':'Próxima folha ↻');
-      turnSheet.setAttribute('aria-label',flipped?(en?'Return to the first research chart':'Voltar ao primeiro gráfico da pesquisa'):(en?'Turn the paper to show the next research chart':'Virar a folha para mostrar o próximo gráfico'));
+      turnSheet.textContent=flipped?(en?'Front sheet ↺':es?'Hoja anterior ↺':'Folha anterior ↺'):(en?'Next sheet ↻':es?'Siguiente hoja ↻':'Próxima folha ↻');
+      turnSheet.setAttribute('aria-label',flipped?(en?'Return to the first research chart':es?'Volver al primer gráfico de la investigación':'Voltar ao primeiro gráfico da pesquisa'):(en?'Turn the paper to show the next research chart':es?'Girar la hoja para mostrar el siguiente gráfico':'Virar a folha para mostrar o próximo gráfico'));
     };
     if(stack?.querySelector('.visual-front')&&stack.querySelector('.visual-back')){
       stack.classList.add('street-sheet-stack');

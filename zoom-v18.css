@@ -1,0 +1,68 @@
+/* A research print pinned onto the mural; original chart pixels stay untouched. */
+#zoomDialog{
+  --zoom-edge:var(--ink-cyan,#40cddf);
+  width:min(1080px,calc(100% - 28px));
+  max-height:calc(100vh - 28px);
+  max-height:calc(100dvh - 28px);
+  padding:clamp(12px,2vw,24px);
+  border:1px solid var(--strong);
+  border-top:5px solid var(--zoom-edge);
+  border-radius:1px;
+  background:var(--page);
+  color:var(--ink);
+  box-shadow:9px 9px 0 #111318a8,0 24px 70px #0007;
+  isolation:isolate;
+  overflow:auto;
+  overscroll-behavior:contain;
+}
+#zoomDialog::before{
+  content:"";pointer-events:none;position:absolute;z-index:-1;inset:0;
+  background:url(media/paper-grain.svg) repeat;opacity:.12;
+}
+#zoomDialog::backdrop{background:#101017de}
+#zoomDialog .zoom-head{
+  gap:14px;align-items:center;padding:0 0 14px;margin:0 0 15px;
+  border-bottom:1px dashed var(--strong);
+}
+#zoomDialog #zoomTitle{
+  font:700 clamp(1.55rem,4vw,2.6rem)/1.06 var(--display);
+  letter-spacing:.006em;text-wrap:balance;overflow-wrap:anywhere
+}
+#zoomDialog #zoomClose{
+  width:46px;height:46px;min-width:46px;min-height:46px;
+  border:1px solid #17151b;background:#f2d755;color:#17151b;
+  box-shadow:3px 3px 0 var(--ink-pink,#f65b8a);
+  border-radius:1px;line-height:1;font:700 1.85rem/1 var(--sans);
+  display:inline-grid;place-items:center;cursor:pointer;flex-shrink:0;
+}
+#zoomDialog #zoomClose:hover{background:#fff0a3;color:#17151b}
+#zoomDialog #zoomImage{
+  display:block;width:100%;height:auto;max-height:calc(100vh - 190px);
+  max-height:calc(100dvh - 190px);
+  object-fit:contain;object-position:center;
+  background:#fff;box-sizing:border-box;border:1px solid #b6ad9b;
+  padding:clamp(4px,1vw,10px);
+}
+#zoomDialog #zoomSource{
+  display:inline-flex;align-items:center;gap:8px;min-height:44px;
+  margin:16px 0 3px;padding:7px 12px;
+  background:#43d6e8;color:#17151b;border:1px solid #17151b;
+  font:700 1.04rem/1.25 var(--display);text-decoration:none;
+  letter-spacing:.02em;box-shadow:3px 3px 0 var(--ink-pink,#f65b8a)
+}
+#zoomDialog #zoomSource::after{content:"↗";font:700 1rem/1 var(--sans)}
+#zoomDialog #zoomSource:hover{text-decoration:underline;text-underline-offset:3px}
+#zoomDialog :is(#zoomClose,#zoomSource):focus-visible{outline:3px solid var(--ink);outline-offset:4px;box-shadow:0 0 0 2px var(--page)}
+@media(max-width:740px){
+  #zoomDialog{padding:12px;width:calc(100% - 20px);max-height:calc(100dvh - 20px)}
+  #zoomDialog .zoom-head{padding-bottom:10px;margin-bottom:12px;gap:9px}
+  #zoomDialog #zoomSource{margin-top:12px;max-width:100%}
+}
+@media(max-height:440px){
+  #zoomDialog #zoomImage{max-height:none}
+}
+@media(forced-colors:active){
+  #zoomDialog{border:2px solid CanvasText}
+  #zoomDialog #zoomClose,#zoomDialog #zoomSource{border:1px solid ButtonText;box-shadow:none}
+  #zoomDialog :is(#zoomClose,#zoomSource):focus-visible{outline-color:Highlight}
+}
