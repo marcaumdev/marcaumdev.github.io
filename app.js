@@ -8,7 +8,7 @@ const routes=[
 const routeArtwork=[{src:'media/illustration-software.svg',pt:'Ilustração de conexões e construção de software',en:'Illustration of software construction and connections'},{src:'media/illustration-dados.svg',pt:'Ilustração de dados ambientais e análise',en:'Illustration of environmental data and analytics'},{src:'media/illustration-ensino.svg',pt:'Ilustração de ensino e descoberta técnica',en:'Illustration of teaching and technical discovery'}];
 const figures=[{src:'media/reservatorios.png',path:'fig1_volume_cascata.png',pt:['Operação de reservatórios','Comparação das séries de volume dos reservatórios da bacia.','Figura publicada: volume de reservatórios na cascata do Tietê'],en:['Reservoir operation','Volume series across reservoirs in the basin.','Published figure: Tietê cascade reservoir volumes']},{src:'media/queimadas.png',path:'fig6_queimadas_corredor.png',pt:['Queimadas no corredor do Tietê','Análise de queimadas no corredor dos reservatórios.','Figura publicada: queimadas no corredor do Tietê'],en:['Wildfires along the Tietê','Wildfire pressure in the reservoir corridor.','Published figure: wildfires along the Tietê corridor']}];
 const srcBase='https://github.com/viniciusjsdev/Research_FREnTE/blob/main/eda/operacao_reservatorio/figures/';
-function renderRoute(n,animate=true){route=n;window.dispatchEvent(new CustomEvent('atlas-route',{detail:n}));const d=routes[n][lang];$('#atlasMap').dataset.route=n;$('#mapa').dataset.activeRoute=String(n);$('#routeNo').textContent=String(n+1).padStart(2,'0');$('#routeDate').textContent=d.date;const art=$('#routeArt');if(art){const work=routeArtwork[n];art.src=work.src;art.alt=work[lang];$('#routeArtIndex').textContent=String(n+1).padStart(2,'0')+' / 03';const panel=art.closest('.route-artwork');panel.setAttribute('aria-label',lang==='pt'?'Ilustração autoral da área selecionada':'Original illustration of the selected practice');if(animate&&!motionDisabled){panel.classList.remove('art-update');requestAnimationFrame(()=>requestAnimationFrame(()=>panel.classList.add('art-update')))}}const c=$('#routeContent');c.replaceChildren();const h=document.createElement('h2');h.textContent=d.title;const p=document.createElement('p');p.textContent=d.desc;const ul=document.createElement('ul');d.skills.forEach(s=>{let li=document.createElement('li');li.textContent=s;ul.append(li)});const a=document.createElement('a');a.href=d.href;a.textContent=d.link;c.append(h,p,ul,a);$$('[data-route-select]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.routeSelect===route)));if(animate&&!motionDisabled){c.classList.remove('route-enter');requestAnimationFrame(()=>requestAnimationFrame(()=>c.classList.add('route-enter')))}}
+function renderRoute(n,animate=true){if(animate){selectedPaper=true;onScroll()}route=n;window.dispatchEvent(new CustomEvent('atlas-route',{detail:n}));const d=routes[n][lang];$('#atlasMap').dataset.route=n;$('#mapa').dataset.activeRoute=String(n);$('#routeNo').textContent=String(n+1).padStart(2,'0');$('#routeDate').textContent=d.date;const art=$('#routeArt');if(art){const work=routeArtwork[n];art.src=work.src;art.alt=work[lang];$('#routeArtIndex').textContent=String(n+1).padStart(2,'0')+' / 03';const panel=art.closest('.route-artwork');panel.setAttribute('aria-label',lang==='pt'?'Ilustração autoral da área selecionada':'Original illustration of the selected practice');if(animate&&!motionDisabled){panel.classList.remove('art-update');requestAnimationFrame(()=>requestAnimationFrame(()=>panel.classList.add('art-update')))}}const c=$('#routeContent');c.replaceChildren();const h=document.createElement('h2');h.textContent=d.title;const p=document.createElement('p');p.textContent=d.desc;const ul=document.createElement('ul');d.skills.forEach(s=>{let li=document.createElement('li');li.textContent=s;ul.append(li)});const a=document.createElement('a');a.href=d.href;a.textContent=d.link;c.append(h,p,ul,a);$$('[data-route-select]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.routeSelect===route)));if(animate&&!motionDisabled){c.classList.remove('route-enter');requestAnimationFrame(()=>requestAnimationFrame(()=>c.classList.add('route-enter')))}}
 $$('[data-route-select]').forEach(b=>{b.addEventListener('click',()=>renderRoute(+b.dataset.routeSelect));b.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const next=(route+(e.key==='ArrowRight'?1:2))%3;renderRoute(next);const set=b.classList.contains('map-node')?'.map-node':'.route-controls button';$$(set)[next].focus()}})});
 function renderFigure(n,animate=true){figure=n;const d=figures[n],t=d[lang],img=$('#researchFigure');$('#figureTitle').textContent=t[0];$('#figureText').textContent=t[1];$('#figureSource').href=srcBase+d.path;img.alt=t[2];$$('[data-figure]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.figure===n)));if(animate&&!motionDisabled&&img.getAttribute('src')!==d.src){img.classList.add('switching');const pending=figure;setTimeout(()=>{if(pending!==figure)return;img.onload=()=>img.classList.remove('switching');img.src=d.src;if(img.complete)img.classList.remove('switching')},140)}else{img.src=d.src;img.classList.remove('switching')}}
 $$('[data-figure]').forEach(b=>b.addEventListener('click',()=>renderFigure(+b.dataset.figure)));
@@ -16,9 +16,71 @@ $('#figureZoom').addEventListener('click',()=>{const d=figures[figure];$('#zoomT
 $('#caseToggle').addEventListener('click',()=>{const b=$('#caseToggle'),expanded=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',String(!expanded));$('#caseBody').hidden=expanded});
 $('#language').addEventListener('click',()=>{lang=lang==='pt'?'en':'pt';document.documentElement.lang=lang==='pt'?'pt-BR':'en';texts.forEach(({el,pt,en})=>el.textContent=lang==='pt'?pt:en);$('#language').textContent=lang==='pt'?'EN':'PT';renderRoute(route,false);renderFigure(figure,false);setMotion(motionDisabled);$('#theme').setAttribute('aria-label',lang==='pt'?'Mudar tema':'Switch theme');$('#zoomClose').setAttribute('aria-label',lang==='pt'?'Fechar':'Close');$('#language').setAttribute('aria-label',lang==='pt'?'Switch to English':'Mudar para português');$('[data-feature-next]').setAttribute('aria-label',lang==='pt'?'Alternar apresentação':'Switch featured slide');$('.masthead nav').setAttribute('aria-label',lang==='pt'?'Navegação':'Navigation');$('.brand-home').setAttribute('aria-label',lang==='pt'?'Início':'Home');$('#zoomDialog').setAttribute('aria-label',lang==='pt'?'Figura da pesquisa':'Research figure')});
 $('#theme').addEventListener('click',()=>{document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';$('#theme').textContent=document.documentElement.dataset.theme==='dark'?'○':'●'});
-function setMotion(disabled){motionDisabled=disabled;document.documentElement.classList.toggle('motion-off',disabled);$('#motion').setAttribute('aria-label',lang==='pt'?(disabled?'Ativar animações':'Pausar animações'):(disabled?'Enable animations':'Pause animations'));$('#motion').title=$('#motion').getAttribute('aria-label');$('#motion').innerHTML=disabled?'<svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l8 5-8 5Z" fill="currentColor"/></svg>':'<svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10M11 3v10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'}
+function setMotion(disabled){motionDisabled=disabled;onScroll();document.documentElement.classList.toggle('motion-off',disabled);$('#motion').setAttribute('aria-label',lang==='pt'?(disabled?'Ativar animações':'Pausar animações'):(disabled?'Enable animations':'Pause animations'));$('#motion').title=$('#motion').getAttribute('aria-label');$('#motion').innerHTML=disabled?'<svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l8 5-8 5Z" fill="currentColor"/></svg>':'<svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10M11 3v10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'}
 $('#motion').addEventListener('click',()=>setMotion(!motionDisabled));matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>setMotion(e.matches));
-let pending=false;function updateScroll(){pending=false;const max=document.documentElement.scrollHeight-innerHeight;document.documentElement.style.setProperty('--scroll',max>0?scrollY/max:0);let current='';$$('.masthead nav a').forEach(a=>{const s=$(a.getAttribute('href'));if(s.getBoundingClientRect().top<innerHeight*.44)current=a.getAttribute('href')});$$('.masthead nav a').forEach(a=>{const active=a.getAttribute('href')===current;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})}function onScroll(){if(!pending){pending=true;requestAnimationFrame(updateScroll)}}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll);
+// Use layout coordinates so the rotating sheet never moves its own scroll trigger.
+const paper=$('.route-artwork'), chart=$('.figure-border');
+let selectedPaper=false;
+function layoutTop(node){
+  let y=0;
+  for(let el=node;el;el=el.offsetParent)y+=el.offsetTop;
+  return y-scrollY;
+}
+function pasteProgress(y,span){
+  const t=Math.max(0,Math.min(1,(.97*innerHeight-y)/span));
+  return (t*t*(3-2*t)).toFixed(4);
+}
+function placePrints(){
+  if(motionDisabled)return;
+  const top=layoutTop(paper), height=paper.offsetHeight;
+  const frame=layoutTop(chart), bottom=frame+chart.offsetHeight;
+  if(top>=innerHeight || top+height<0)selectedPaper=false;
+  const p=selectedPaper?1:+pasteProgress(top,Math.min(innerHeight*.36,height*.9));
+  const strip=Math.min(innerHeight*.17,125);
+  for(const [el,key,value] of [[paper,'--paste-progress',String(p)],[chart,'--tape-top',pasteProgress(frame,strip)],[chart,'--tape-bottom',pasteProgress(bottom,strip)]]){
+    if(el.style.getPropertyValue(key)!==value)el.style.setProperty(key,value);
+  }
+  paper.toggleAttribute('data-rolling',p<1);
+}
+if('ResizeObserver' in window)new ResizeObserver(onScroll).observe(document.body);
+document.fonts.ready.then(onScroll);
+const descriptions=[
+  ['.portrait-art','Portrait of Marcos Vinícius in a graphic collage'],
+  ['.feature-mural-art','Graffiti and newsprint collage for my digital notebook'],
+  ['.feature-switch','Explore'],['.route-controls','Professional paths'],
+  ['.visual-back img','Wildfire chart from the FREnTE study'],
+  ['.visual-front img','Reservoir chart from the FREnTE study']
+].map(([selector,en])=>{
+  const el=$(selector),key=el.tagName==='IMG'?'alt':'aria-label';
+  return {el,key,en,pt:el.getAttribute(key)};
+});
+$('#language').addEventListener('click',()=>{
+  descriptions.forEach(item=>item.el.setAttribute(item.key,item[lang]));
+  $('#theme').title=$('#theme').getAttribute('aria-label');
+  onScroll();
+});
+let pending=false;function updateScroll(){
+  pending=false;
+  const root=document.documentElement, max=root.scrollHeight-innerHeight;
+  const progress=String(max>0?scrollY/max:0);
+  const links=$$('.masthead nav a'), threshold=innerHeight*.44;
+  let current='';
+  for(const link of links){
+    const target=link.getAttribute('href');
+    if($(target).getBoundingClientRect().top<threshold)current=target;
+  }
+  // Finish measuring the sheets before changing styles or navigation state.
+  placePrints();
+  if(root.style.getPropertyValue('--scroll')!==progress)root.style.setProperty('--scroll',progress);
+  for(const link of links){
+    const active=link.getAttribute('href')===current;
+    link.classList.toggle('active',active);
+    const previous=link.getAttribute('aria-current');
+    if(active && previous!=='location')link.setAttribute('aria-current','location');
+    else if(!active && previous!==null)link.removeAttribute('aria-current');
+  }
+}
+function onScroll(){if(!pending){pending=true;requestAnimationFrame(updateScroll)}}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll);
 if('IntersectionObserver'in window){document.documentElement.classList.add('js');const elements=$$('.work-title,.case-summary,.figure-explorer,.timeline article,.pub-list article,.contact-main');elements.forEach(e=>e.classList.add('reveal'));const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target)}}),{threshold:.08});elements.forEach(e=>io.observe(e))}
 setMotion(motionDisabled);renderRoute(0,false);renderFigure(0,false);onScroll();
 /* Two-state portfolio scene: the motion reveals actual content, rather than decorative orbiting objects. */
