@@ -30,8 +30,8 @@ html[data-theme=dark] .masthead{background:color-mix(in srgb,#131313 89%,transpa
 .identity-v10 .tag-wordmark img{aspect-ratio:1060/350}
 
 /* V12: the identity reads as a single pasted composition, not isolated columns. */
-body{background-image:url(media/wall-bricks.webp);background-size:780px auto;background-position:0 0}
-html[data-theme=light] body{background-image:linear-gradient(#eae5dbc9,#eae5dbc9),url(media/wall-bricks.webp);background-size:auto,780px auto}
+body{background-image:url(media/wall-bricks-carbon.webp);background-size:780px auto;background-position:0 0}
+html[data-theme=light] body{background-image:linear-gradient(#eae5dbc9,#eae5dbc9),url(media/wall-bricks-carbon.webp);background-size:auto,780px auto}
 @media(min-width:1051px){
  .identity.identity-v10{column-gap:clamp(0px,.7vw,12px);grid-template-columns:minmax(0,1.04fr) minmax(0,1.26fr) minmax(190px,.65fr)}
  .identity-v10 .identity-col{transform:translate(6%,-11%);position:relative;z-index:4}
