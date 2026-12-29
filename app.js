@@ -48,7 +48,7 @@ document.fonts.ready.then(onScroll);
 const descriptions=[
   ['.portrait-art','Portrait of Marcos Vinícius in a graphic collage'],
   ['.feature-mural-art','Graffiti and newsprint collage for my digital notebook'],
-  ['.feature-switch','Explore'],['.route-controls','Professional paths'],
+  ['.route-controls','Professional paths'],
   ['.visual-back img','Wildfire chart from the FREnTE study'],
   ['.visual-front img','Reservoir chart from the FREnTE study']
 ].map(([selector,en])=>{
@@ -74,7 +74,7 @@ let pending=false;function updateScroll(){
   // line rewinds naturally on upward scroll; the anchor never becomes hidden.
   const turns=storyTurns.map(el=>{
     const y=el.getBoundingClientRect().top;
-    const progress=motionDisabled?1:Math.max(0,Math.min(1,(innerHeight*.92-y)/(innerHeight*.58)));
+    const progress=motionDisabled?1:Math.max(0,Math.min(1,(innerHeight*.98-y)/(innerHeight*.75)));
     return [el,progress.toFixed(3)];
   });
   // Finish measuring the sheets before changing styles or navigation state.
@@ -97,7 +97,7 @@ const featureWindow=$('#featureWindow');
 let featureView='home';
 function showFeature(view){if(!['home','work'].includes(view)||view===featureView)return;featureView=view;featureWindow.dataset.view=view;$$('[data-feature]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.feature===view)));for(const name of ['Home','Work']){const pane=$('#feature'+name),active=name.toLowerCase()===view;pane.toggleAttribute('inert',!active);pane.setAttribute('aria-hidden',String(!active))}$('.feature-next').textContent=view==='home'?'→':'←'}
 $$('[data-feature]').forEach(b=>b.addEventListener('click',()=>showFeature(b.dataset.feature)));
-$('[data-open-work]').addEventListener('click',()=>{showFeature('work');$('[data-feature=work]').focus({preventScroll:true})});
+$('[data-open-work]').addEventListener('click',()=>{showFeature('work');$('.feature-next').focus({preventScroll:true})});
 $('[data-feature-next]').addEventListener('click',()=>showFeature(featureView==='home'?'work':'home'));
 let touchStart=null;const scene=$('.feature-slides');scene.addEventListener('touchstart',e=>{touchStart=[e.changedTouches[0].clientX,e.changedTouches[0].clientY]},{passive:true});
 scene.addEventListener('touchend',e=>{if(!touchStart)return;const x=e.changedTouches[0].clientX-touchStart[0],y=e.changedTouches[0].clientY-touchStart[1];if(Math.abs(x)>65&&Math.abs(x)>Math.abs(y)*1.6)showFeature(x<0?'work':'home');touchStart=null},{passive:true});

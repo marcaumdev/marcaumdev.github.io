@@ -119,3 +119,34 @@ html[data-theme=dark] .site-footer{color:#f2eddf;background:#17151b}
 .timeline-section .timeline article .year{font:700 clamp(.98rem,1.75vw,1.4rem)/1.35 var(--mono);letter-spacing:0;margin:0;white-space:nowrap}
 .timeline-section .timeline article h3{font:700 clamp(2.3rem,4vw,4rem)/.95 var(--display);margin:0 0 8px}
 @media(max-width:740px){.identity-v10 .plainlinks a{min-height:46px;font-size:.86rem;padding-inline:9px;justify-content:center}.timeline-section .timeline article:nth-child(n){grid-template-columns:minmax(0,1fr);gap:9px;padding:0 0 31px 28px}.timeline-section .timeline article:last-child{padding-bottom:0}.timeline-section .timeline article .year{font-size:.84rem}.timeline-section .timeline article h3{font-size:clamp(2rem,8vw,3rem)}.timeline-section .timeline::before{bottom:55px}}
+
+/* V17: the chapter indicator belongs to its destination; it paints as
+   the reader approaches the section, then remains as an editorial lead-in. */
+.story-turn.chapter-arrival{
+  --story-pigment:var(--ink-cyan);--story-ink:var(--ink-cyan-text);
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);align-items:center;
+  gap:clamp(10px,3vw,48px);position:relative;isolation:isolate;width:100%;
+  margin:0 0 clamp(20px,3.7vw,43px);padding:0;grid-column:1/-1;
+}
+.story-turn.chapter-arrival .story-next{display:flex;flex-direction:column;align-items:flex-end;min-height:0;padding:2px 0;gap:4px;text-align:right}
+.story-turn.chapter-arrival .story-next strong{font:600 clamp(.96rem,1.4vw,1.18rem)/1.2 var(--display)}
+.story-turn.chapter-arrival .story-seam::after{transition:none}
+.story-turn.chapter-arrival .story-next:hover strong{color:var(--ink)}
+.identity-v10 .plainlinks .github-mark{fill:currentColor;stroke:none;transform:none}
+.feature-home .grafite-sobre.ready{max-width:min(100%,34rem);margin:7px 0 21px}
+.work-inner h2.grafite-trabalhos.ready{max-width:min(100%,43rem);margin:0 0 clamp(25px,5vw,64px)}
+@media(max-width:740px){
+ .story-turn.chapter-arrival{grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:10px;margin-bottom:20px}
+ .story-turn.chapter-arrival .story-next{max-width:185px}
+ .story-turn.chapter-arrival .story-next strong{font-size:1rem}
+ .feature-home .grafite-sobre.ready{margin-inline:auto}
+}
+.story-turn.chapter-arrival[data-ink=pink]{--story-pigment:var(--ink-pink);--story-ink:var(--ink-pink-text)}
+.story-turn.chapter-arrival[data-ink=yellow]{--story-pigment:var(--ink-yellow);--story-ink:var(--ink-yellow-text)}
+.story-turn.chapter-arrival[data-ink=green]{--story-pigment:var(--ink-green);--story-ink:var(--ink-green-text)}
+
+/* Standalone chapter titles cannot be clipped by the preview slider or
+   the explicit FREnTE grid. Center the timeline nodes on its exact rail. */
+.atlas h2.grafite-sobre.ready,.work h2.grafite-trabalhos.ready{max-width:min(100%,36rem);margin:0 0 clamp(18px,3vw,32px)}
+.timeline-section .timeline::before{transform:none}
+.timeline-section .timeline article .timeline-dot{margin:0;background:var(--page);box-shadow:none}
