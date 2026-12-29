@@ -170,10 +170,10 @@
     if(prev>=.998&&goal>.976)return 1;
     if(prev<=.002&&goal<.016)return 0;
     if(Math.abs(goal-prev)<.004)return goal;
-    const fontDuration=rec.stencil?2500:1200;
+    const fontDuration=rec.stencil?2050:1000;
     const reading=!rec.burst&&!rec.hero&&goal===1&&b.top<header+Math.min(130,innerHeight*.19);
-    const duration=reading?Math.min(fontDuration,720):fontDuration;
-    const tau=reading?120:(rec.stencil?300:220);
+    const duration=reading?Math.min(fontDuration,650):fontDuration;
+    const tau=reading?115:(rec.stencil?265:185);
     const maxStep=dt/duration, diff=goal-prev;
     return clamp(prev+Math.sign(diff)*Math.min(Math.abs(diff),Math.abs(diff)*(1-Math.exp(-dt/tau)),maxStep),0,1);
   }
@@ -341,7 +341,7 @@
       if(!measurable(el))return;
       const b=el.getBoundingClientRect();
       if(b.top<innerHeight*.8&&b.bottom>0&&burst){
-        rec.burst={start:now+baseDelay+Math.min(cascade,130),duration:rec.stencil?1720:920};
+        rec.burst={start:now+baseDelay+Math.min(cascade,130),duration:rec.stencil?1480:780};
         rec.progress=0;cascade+=rec.stencil?180:40;
       }
     });wake();
@@ -373,7 +373,7 @@
   for(const field of ['#figureTitle','#figureText']){
     const el=document.querySelector(field);if(el)new MutationObserver(()=>{
       const rec=records.get(el);if(!rec)return;rec.metrics=null;
-      if(enabled()&&measurable(el)){const b=el.getBoundingClientRect();if(b.top<innerHeight*.8&&b.bottom>0){rec.burst={start:performance.now(),duration:rec.stencil?1650:900};rec.progress=0}wake()}
+      if(enabled()&&measurable(el)){const b=el.getBoundingClientRect();if(b.top<innerHeight*.8&&b.bottom>0){rec.burst={start:performance.now(),duration:rec.stencil?1420:760};rec.progress=0}wake()}
     }).observe(el,{childList:true,characterData:true,subtree:true});
   }
   root.classList.add('spray-enhanced');pigment=color();sizeCanvas();scan();
@@ -391,12 +391,12 @@
         // The greeting is a short stroke and the bespoke Marcão tag a
         // longer mural gesture. Keep the first pass slow without delaying
         // the navigation or explanatory copy until the entire intro ends.
-        const duration=rec.el.matches('[data-spray="art"]')?1800:1450;
+        const duration=rec.el.matches('[data-spray="art"]')?1500:1250;
         rec.burst={start:t+headingDelay,duration,direct:true};headingDelay+=duration+145;
       }else if(rec.el.matches('.intro>p')){
-        rec.burst={start:t+Math.min(headingDelay,2670)+paragraphDelay,duration:900,direct:true};paragraphDelay+=430;
+        rec.burst={start:t+Math.min(headingDelay,2280)+paragraphDelay,duration:760,direct:true};paragraphDelay+=390;
       }else if(rec.brand)continue;
-      else rec.burst={start:t,duration:520};
+      else rec.burst={start:t,duration:470};
       rec.progress=0;
     }
     wake();
