@@ -121,7 +121,7 @@ function setLanguage(next,preserveReading=false){
  lang=next;
  document.documentElement.lang=tr('pt-BR','en','es');
  try{localStorage.setItem('marcaum-language',lang)}catch{}
- document.title=tr('MARCAUMDEV / Meu caderno digital','MARCAUMDEV / My digital notebook','MARCAUMDEV / Mi cuaderno digital');
+ document.title='marcaumdev';
  const description=document.querySelector('meta[name="description"]');
  if(description)description.content=tr('Marcos Vinícius — ciência de dados, desenvolvimento de software e educação tecnológica.','Marcos Vinícius — data science, software development and technology education.','Marcos Vinícius — ciencia de datos, desarrollo de software y educación tecnológica.');
  texts.forEach(item=>putText(item.el,item[lang]));
