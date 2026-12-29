@@ -170,10 +170,10 @@
     if(prev>=.998&&goal>.976)return 1;
     if(prev<=.002&&goal<.016)return 0;
     if(Math.abs(goal-prev)<.004)return goal;
-    const fontDuration=rec.stencil?1350:650;
+    const fontDuration=rec.stencil?2500:1200;
     const reading=!rec.burst&&!rec.hero&&goal===1&&b.top<header+Math.min(130,innerHeight*.19);
-    const duration=reading?Math.min(fontDuration,360):fontDuration;
-    const tau=reading?75:(rec.stencil?210:145);
+    const duration=reading?Math.min(fontDuration,720):fontDuration;
+    const tau=reading?120:(rec.stencil?300:220);
     const maxStep=dt/duration, diff=goal-prev;
     return clamp(prev+Math.sign(diff)*Math.min(Math.abs(diff),Math.abs(diff)*(1-Math.exp(-dt/tau)),maxStep),0,1);
   }
@@ -341,7 +341,7 @@
       if(!measurable(el))return;
       const b=el.getBoundingClientRect();
       if(b.top<innerHeight*.8&&b.bottom>0&&burst){
-        rec.burst={start:now+baseDelay+Math.min(cascade,130),duration:rec.stencil?1050:540};
+        rec.burst={start:now+baseDelay+Math.min(cascade,130),duration:rec.stencil?1720:920};
         rec.progress=0;cascade+=rec.stencil?180:40;
       }
     });wake();
@@ -373,7 +373,7 @@
   for(const field of ['#figureTitle','#figureText']){
     const el=document.querySelector(field);if(el)new MutationObserver(()=>{
       const rec=records.get(el);if(!rec)return;rec.metrics=null;
-      if(enabled()&&measurable(el)){const b=el.getBoundingClientRect();if(b.top<innerHeight*.8&&b.bottom>0){rec.burst={start:performance.now(),duration:rec.stencil?1000:520};rec.progress=0}wake()}
+      if(enabled()&&measurable(el)){const b=el.getBoundingClientRect();if(b.top<innerHeight*.8&&b.bottom>0){rec.burst={start:performance.now(),duration:rec.stencil?1650:900};rec.progress=0}wake()}
     }).observe(el,{childList:true,characterData:true,subtree:true});
   }
   root.classList.add('spray-enhanced');pigment=color();sizeCanvas();scan();
@@ -388,11 +388,15 @@
       if(!rec.hero&&!rec.brand)continue;
       if(!nearTop||b.top>=innerHeight*.85||b.bottom<=0)continue;
       if(rec.el.matches('.name-line>span,[data-spray="art"]')){
-        rec.burst={start:t+headingDelay,duration:1100,direct:true};headingDelay+=1250;
+        // The greeting is a short stroke and the bespoke Marcão tag a
+        // longer mural gesture. Keep the first pass slow without delaying
+        // the navigation or explanatory copy until the entire intro ends.
+        const duration=rec.el.matches('[data-spray="art"]')?1800:1450;
+        rec.burst={start:t+headingDelay,duration,direct:true};headingDelay+=duration+145;
       }else if(rec.el.matches('.intro>p')){
-        rec.burst={start:t+2350+paragraphDelay,duration:580,direct:true};paragraphDelay+=520;
+        rec.burst={start:t+Math.min(headingDelay,2670)+paragraphDelay,duration:900,direct:true};paragraphDelay+=430;
       }else if(rec.brand)continue;
-      else rec.burst={start:t,duration:420};
+      else rec.burst={start:t,duration:520};
       rec.progress=0;
     }
     wake();

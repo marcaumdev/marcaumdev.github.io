@@ -129,9 +129,9 @@
         stopFrame();desired=null;shown=null;
         follower.classList.add('is-paused');follower.classList.remove('is-active','is-carrying');
       }else{
-        // Spray already holds its leader for 250ms. This small grace period
-        // bridges a line change, without extending idle visibility too long.
-        restTimer=setTimeout(()=>{follower.classList.remove('is-active','is-carrying');stopFrame();desired=null;shown=null},180);
+        // The painter holds its leader first. A short additional grace period
+        // leaves the upright can visible through the settled end of a stroke.
+        restTimer=setTimeout(()=>{follower.classList.remove('is-active','is-carrying');stopFrame();desired=null;shown=null},240);
       }
     }
     const shortest=(from,to)=>((to-from+540)%360+360)%360-180;
@@ -156,13 +156,13 @@
       followFrame=0;
       if(!desired||!shown||motionOff()||document.hidden){hideFollower(true);return}
       const dt=followAt?Math.min(35,Math.max(8,now-followAt)):16.7; followAt=now;
-      // Time constant 72ms: near completion in ~210ms; velocity is capped
+      // Time constant 130ms: near completion in ~390ms; velocity is capped
       // to avoid teleporting from one independently painted element to another.
-      const amount=1-Math.exp(-dt/115);
-      const limit=(innerWidth<560?.55:.78)*dt;
+      const amount=1-Math.exp(-dt/130);
+      const limit=(innerWidth<560?.50:.70)*dt;
       shown.x=approach(shown.x,desired.x,amount,limit);shown.y=approach(shown.y,desired.y,amount,limit);
       shown.nx=approach(shown.nx,desired.nx,amount,limit);shown.ny=approach(shown.ny,desired.ny,amount,limit);
-      shown.angle=approach(shown.angle,shown.angle+shortest(shown.angle,desired.angle),amount,dt*.95);
+      shown.angle=Math.max(-14,Math.min(14,approach(shown.angle,shown.angle+shortest(shown.angle,desired.angle),amount,dt*.7)));
       shown.scale=approach(shown.scale,desired.scale,amount);
       const moving=Math.hypot(shown.x-desired.x,shown.y-desired.y,shown.nx-desired.nx,shown.ny-desired.ny)>.45
         ||Math.abs(shortest(shown.angle,desired.angle))>.5||Math.abs(shown.scale-desired.scale)>.003;
