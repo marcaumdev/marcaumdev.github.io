@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 600 300" role="img" aria-labelledby="title">
+<title id="title">Let’s talk.</title>
+<defs>
+<pattern id="dry" patternUnits="userSpaceOnUse" width="43" height="37">
+<path fill="#6e350a" opacity=".4" d="M8 2l-2 15 1-3zM31 11l-1 9 2-8zM15 23l-1 12 2-11zM19 4l2-1-1 2zM35 32l1-5 1 4zM2 20l1 2-2-1z"/>
+<path fill="#fff9b2" opacity=".85" d="M26 12l1-11-2 9zM5 35l2-8-2 3zM39 17l-1 11 2-9z"/>
+</pattern>
+<g id="type" fill-rule="evenodd"><g transform="translate(148 31) scale(1.35 1.06) skewX(-10)"><path transform="translate(0 0)" d="M2 4L29 -2 25 7 28 6 22 79 65 69 63 90 54 92 59 94 -2 105Z"/><path transform="translate(66 -2)" d="M22 78Q24 93 55 72L54 92C16 117 -12 98 4 54Q15 24 41 26Q65 29 55 57Q49 72 22 78ZM21 63Q43 53 37 43Q27 42 21 63Z"/><path transform="translate(128 1)" d="M13 32L15 9 38 2 35 30 55 25 53 45 34 48 33 79 50 70 50 91Q12 117 10 87L12 51 -2 55 -2 36Z"/><path transform="translate(183 -3)" d="M3 4L25 -1 14 31 -1 35Z"/><path transform="translate(211 0)" d="M58 30L54 50Q37 42 21 54L45 64Q69 78 40 96Q19 109 -3 99L0 79Q13 87 32 79L9 68Q-8 59 5 42Q25 19 58 30Z"/></g><g transform="translate(105 149) scale(1.72 1.06) skewX(-10)"><path transform="translate(0 0)" d="M13 32L15 9 38 2 35 30 55 25 53 45 34 48 33 79 50 70 50 91Q12 117 10 87L12 51 -2 55 -2 36Z"/><path transform="translate(55 -2)" d="M43 32L45 26 64 28 60 87 64 99 44 102 40 92C19 115 -4 102 0 72Q6 27 33 27ZM40 49Q24 43 21 75Q20 91 34 78L39 68Z"/><path transform="translate(121 1)" d="M6 5L29 -2 23 89 25 97 1 103Z"/><path transform="translate(154 -3)" d="M5 3L28 -2 22 53 44 24 68 28 38 62 65 95 41 104 21 73 20 99 -1 103Z"/></g></g>
+</defs>
+<g transform="rotate(-4 300 150)" stroke-linejoin="round">
+<use xlink:href="#type" transform="translate(4 7)" fill="#0b0a0c" stroke="#0b0a0c" stroke-width="10"/>
+<use xlink:href="#type" transform="translate(2 4)" fill="#da760f" stroke="#0b0a0c" stroke-width="8"/>
+<use xlink:href="#type" fill="#ffdf12" stroke="#0b0a0c" stroke-width="7" paint-order="stroke fill"/>
+<use xlink:href="#type" fill="url(#dry)"/>
+<path transform="translate(481.4 226)" fill="#ff278c" stroke="#0b0a0c" stroke-width="6" d="M0 5L20 0 27 8 22 24 4 27 -3 19Z"/>
+<path transform="translate(481.4 226)" fill="#ffafda" d="M4 9L18 5 6 12Z"/>
+</g></svg>

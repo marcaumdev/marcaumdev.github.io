@@ -47,9 +47,11 @@
   function measure(el){
     const box=el.getBoundingClientRect(), widths=[];
     if(box.width<1||box.height<1)return null;
-    const nodes=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+    // SVG headings keep translated text for readers. Paint the artwork's full box.
+    const artwork=el.matches('h2[data-spray="art"]');
+    const nodes=artwork?null:document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
     let text;const range=document.createRange();
-    while(text=nodes.nextNode()){
+    while(nodes&&(text=nodes.nextNode())){
       if(!text.textContent.trim())continue;
       range.selectNodeContents(text);
       for(const rect of range.getClientRects()){

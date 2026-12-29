@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 600 300" role="img" aria-labelledby="title">
+<title id="title">Vamos conversar.</title>
+<defs>
+<pattern id="dry" patternUnits="userSpaceOnUse" width="43" height="37">
+<path fill="#6e350a" opacity=".4" d="M8 2l-2 15 1-3zM31 11l-1 9 2-8zM15 23l-1 12 2-11zM19 4l2-1-1 2zM35 32l1-5 1 4zM2 20l1 2-2-1z"/>
+<path fill="#fff9b2" opacity=".85" d="M26 12l1-11-2 9zM5 35l2-8-2 3zM39 17l-1 11 2-9z"/>
+</pattern>
+<g id="type" fill-rule="evenodd"><g transform="translate(93 29) scale(1.22 1.09) skewX(-10)"><path transform="translate(0 0)" d="M-9 7L18 0 16 9 20 5 28 70Q43 28 60 -3L87 -6 80 3 84 2Q57 44 39 98L14 105 12 97 9 101Z"/><path transform="translate(79 -2)" d="M43 32L45 26 64 28 60 87 64 99 44 102 40 92C19 115 -4 102 0 72Q6 27 33 27ZM40 49Q24 43 21 75Q20 91 34 78L39 68Z"/><path transform="translate(145 1)" d="M4 29L23 25 23 38Q44 12 54 38Q86 7 89 43L89 94 85 91 86 99 65 103 68 49Q54 51 54 86L54 96 33 102 35 50Q21 54 20 99L-1 102Z"/><path transform="translate(239 -3)" d="M39 26Q65 24 61 62Q57 102 26 103Q-6 105 1 63Q6 28 39 26ZM34 46C22 47 15 89 28 84C41 81 46 43 34 46Z"/><path transform="translate(304 0)" d="M58 30L54 50Q37 42 21 54L45 64Q69 78 40 96Q19 109 -3 99L0 79Q13 87 32 79L9 68Q-8 59 5 42Q25 19 58 30Z"/></g><g transform="translate(42 134) scale(0.93 1.1) skewX(-10)"><path transform="translate(0 0)" d="M54 30L52 56 39 53 37 45Q22 49 21 74Q20 93 54 68L53 90Q8 121 1 85Q-6 55 19 33Q37 20 54 30Z"/><path transform="translate(59 -2)" d="M39 26Q65 24 61 62Q57 102 26 103Q-6 105 1 63Q6 28 39 26ZM34 46C22 47 15 89 28 84C41 81 46 43 34 46Z"/><path transform="translate(124 1)" d="M4 27L24 26 23 39Q56 8 61 42L61 98 40 103 39 95 37 98 40 50Q19 61 21 99L0 101Z"/><path transform="translate(190 -3)" d="M-4 34L17 26 24 75 39 29 62 25 35 99 11 104Z"/><path transform="translate(250 0)" d="M22 78Q24 93 55 72L54 92C16 117 -12 98 4 54Q15 24 41 26Q65 29 55 57Q49 72 22 78ZM21 63Q43 53 37 43Q27 42 21 63Z"/><path transform="translate(312 2)" d="M4 28L24 26 23 42Q36 23 52 26L50 49Q19 51 21 97L0 103Z"/><path transform="translate(364 -2)" d="M58 30L54 50Q37 42 21 54L45 64Q69 78 40 96Q19 109 -3 99L0 79Q13 87 32 79L9 68Q-8 59 5 42Q25 19 58 30Z"/><path transform="translate(423 0)" d="M43 32L45 26 64 28 60 87 64 99 44 102 40 92C19 115 -4 102 0 72Q6 27 33 27ZM40 49Q24 43 21 75Q20 91 34 78L39 68Z"/><path transform="translate(489 -2)" d="M4 28L24 26 23 42Q36 23 52 26L50 49Q19 51 21 97L0 103Z"/></g></g>
+</defs>
+<g transform="rotate(-4 300 150)" stroke-linejoin="round">
+<use xlink:href="#type" transform="translate(4 7)" fill="#0b0a0c" stroke="#0b0a0c" stroke-width="10"/>
+<use xlink:href="#type" transform="translate(2 4)" fill="#da760f" stroke="#0b0a0c" stroke-width="8"/>
+<use xlink:href="#type" fill="#ffdf12" stroke="#0b0a0c" stroke-width="7" paint-order="stroke fill"/>
+<use xlink:href="#type" fill="url(#dry)"/>
+<path transform="translate(543.1300000000001 226)" fill="#ff278c" stroke="#0b0a0c" stroke-width="6" d="M0 5L20 0 27 8 22 24 4 27 -3 19Z"/>
+<path transform="translate(543.1300000000001 226)" fill="#ffafda" d="M4 9L18 5 6 12Z"/>
+</g></svg>
