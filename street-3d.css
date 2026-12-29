@@ -81,12 +81,12 @@
 .street-3d-travelling{
   left:-31px;top:-3px;transform-origin:31px 3px;
   transition:none!important;
-  transform:rotateZ(var(--street-nozzle-heading,135deg)) scale(var(--street-can-scale,.38)) rotateY(-6deg);
+  transform:rotateZ(clamp(-18deg,var(--street-nozzle-heading,0deg),18deg)) scale(var(--street-can-scale,.38)) rotateY(-6deg);
 }
 .street-3d-travelling-static{
   display:block;position:absolute;width:100px;height:130px;left:-50px;top:-10px;
   transform-origin:50px 10px;
-  transform:rotateZ(calc(var(--street-nozzle-heading,135deg) + 11deg)) scale(var(--street-can-scale,.38));
+  transform:rotateZ(calc(var(--street-nozzle-heading,0deg) + 11deg)) scale(var(--street-can-scale,.38));
 }
 .street-3d-follower-plume {
   position:absolute;top:0;left:0;width:var(--street-plume-size,16px);height:4px;

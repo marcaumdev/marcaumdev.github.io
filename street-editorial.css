@@ -236,7 +236,7 @@ html[data-theme="dark"] {
    gradient or noise effect. High-specificity selectors retain the material
    behind the later open editorial layout. The approved portrait itself stays
    unmodified. */
-.feature-home .portrait-art::before {
+:is(.feature-home,.identity-v10) .portrait-art::before {
   content: "";
   position: absolute;
   inset: -5% -7%;
@@ -248,7 +248,7 @@ html[data-theme="dark"] {
   opacity: 1;
   filter: drop-shadow(2px 6px 4px #0005);
 }
-.feature-home .portrait-art::after {
+:is(.feature-home,.identity-v10) .portrait-art::after {
   content: "";
   position: absolute;
   z-index: 2;
@@ -261,12 +261,12 @@ html[data-theme="dark"] {
   transform: rotate(7deg);
   opacity: .95;
 }
-.feature-home .portrait-art .portrait-paper {
+:is(.feature-home,.identity-v10) .portrait-art .portrait-paper {
   /* Keep its design exactly, but give the background paper a few printed
      fibers. The original cutout and all badge geometry remain unchanged. */
   box-shadow: 7px 9px 0 #08080878;
 }
-.feature-home .portrait-art .portrait-paper::after {
+:is(.feature-home,.identity-v10) .portrait-art .portrait-paper::after {
   opacity: .36;
   mix-blend-mode: multiply;
 }
@@ -380,11 +380,11 @@ html[data-theme="dark"] {
 }
 
 @media (max-width: 740px) {
-  .feature-home .portrait-art::before {
+  :is(.feature-home,.identity-v10) .portrait-art::before {
     inset: -3% -2%;
     transform: rotate(.8deg);
   }
-  .feature-home .portrait-art::after {
+  :is(.feature-home,.identity-v10) .portrait-art::after {
     height: 9%;
     right: 1.25%;
   }
@@ -419,14 +419,14 @@ html[data-theme="dark"] {
   margin: -7px auto 3px 0;
   pointer-events: none;
 }
-.feature-home .portrait-art::before {
+:is(.feature-home,.identity-v10) .portrait-art::before {
   background-image: url(media/newsprint-page.svg), url(media/lambe-wall.svg);
   background-size: 67% 97%, 100% 100%;
   background-position: 0 47%, center;
   background-repeat: no-repeat;
   opacity: 1;
 }
-.feature-home .portrait-art::after {
+:is(.feature-home,.identity-v10) .portrait-art::after {
   background-image: url(media/newsprint-strip.svg);
   width: 35%;
   height: 13.5%;
@@ -436,7 +436,7 @@ html[data-theme="dark"] {
 }
 /* The physical fragments surround the original composition, never over the
    portrait itself. A separate spot-ink screen is visible in the background. */
-.feature-home .portrait-art .portrait-paper::before {
+:is(.feature-home,.identity-v10) .portrait-art .portrait-paper::before {
   position: absolute;
   content: "";
   z-index: 0;
@@ -450,7 +450,7 @@ html[data-theme="dark"] {
   opacity: .33;
   pointer-events: none;
 }
-.feature-home .portrait-art .portrait-paper>span {
+:is(.feature-home,.identity-v10) .portrait-art .portrait-paper>span {
   position: relative;
   z-index: 1;
 }
@@ -547,8 +547,8 @@ html[data-theme="dark"] {
     margin:2px 0 6px;
     transform:rotate(-.7deg);
   }
-  .feature-home .portrait-art::before { background-size:70% 97%,100% 100%; }
-  .feature-home .portrait-art::after { width:36%;height:12%; }
+  :is(.feature-home,.identity-v10) .portrait-art::before { background-size:70% 97%,100% 100%; }
+  :is(.feature-home,.identity-v10) .portrait-art::after { width:36%;height:12%; }
   .section.shell::before,.contact.shell::before { width:133px;height:32px;top:4px; }
   .work.shell::after,.timeline-section.shell::after { width:104px;height:54px;top:0;opacity:.65; }
   .figure-explorer .figure-border { padding:24px 14px 29px; }

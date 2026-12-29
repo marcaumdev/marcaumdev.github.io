@@ -8,7 +8,7 @@
   if(!CSS.supports('mask-image','url("#test")')) return;
 
   const selector=[
-    '.name-line>span','.brand','.intro>p','.edition>span:first-child',
+    '[data-spray]','.name-line>span','.brand','.intro>p','.edition>span:first-child',
     '.section-index>b','.section-index>p','.section-index>span',
     '.feature-kicker','.feature-copy>h2','.feature-copy>p','.feature-work-copy>h2','.feature-work-copy>p',
     '#routeContent>h2','#routeContent>p','#routeContent li',
@@ -28,7 +28,7 @@
   const records=new Map(), particles=[];
   let lastDetail=null, lastScroll=scrollY, scrollChanged=false;
   let leaderTarget=null, leaderLastMotion=-Infinity, lastMotion=-Infinity;
-  const HOLD_MS=260, HANDOFF_MS=115;
+  const HOLD_MS=340, HANDOFF_MS=170;
   const enabled=()=>!reduce.matches&&!root.classList.contains('motion-off')&&!document.hidden;
   const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
   const num=n=>Number(n.toFixed(4));
@@ -170,10 +170,10 @@
     if(prev>=.998&&goal>.976)return 1;
     if(prev<=.002&&goal<.016)return 0;
     if(Math.abs(goal-prev)<.004)return goal;
-    const fontDuration=rec.stencil?760:390;
-    const reading=goal===1&&b.top<header+Math.min(130,innerHeight*.19);
-    const duration=reading?Math.min(fontDuration,210):fontDuration;
-    const tau=reading?50:(rec.stencil?140:100);
+    const fontDuration=rec.stencil?1350:650;
+    const reading=!rec.burst&&!rec.hero&&goal===1&&b.top<header+Math.min(130,innerHeight*.19);
+    const duration=reading?Math.min(fontDuration,360):fontDuration;
+    const tau=reading?75:(rec.stencil?210:145);
     const maxStep=dt/duration, diff=goal-prev;
     return clamp(prev+Math.sign(diff)*Math.min(Math.abs(diff),Math.abs(diff)*(1-Math.exp(-dt/tau)),maxStep),0,1);
   }
@@ -196,13 +196,14 @@
   }
   function prepare(rec,b,now){
     let progress=scrollProgress(rec,b,rec.header);
-    let busy=false;
+    let busy=false,direct=false;
     if(rec.burst&&enabled()){
       const f=clamp((now-rec.burst.start)/rec.burst.duration,0,1);
+      direct=!!rec.burst.direct;
       if(f>=1){rec.burst=null;}
       else{progress*=f;busy=true}
     }
-    return {progress,busy};
+    return {progress,busy,direct};
   }
   function frame(now){
     activeFrame=0;
@@ -218,7 +219,7 @@
       if(!measurable(rec.el)){release(rec);rec.progress=null;continue}
       const b=rec.el.getBoundingClientRect();rec.header=header;
       if(movingScroll)rec.burst=null;
-      const {progress:goal,busy:animating}=prepare(rec,b,now);
+      const {progress:goal,busy:animating,direct}=prepare(rec,b,now);
       busy=busy||animating;
       // Keep a small overscan buffer so a wheel notch at the viewport edge
       // doesn't repeatedly destroy/recreate the same mask.
@@ -230,7 +231,7 @@
         rec.el.classList.toggle('spray-painted',goal>=.99);
         continue;
       }
-      const progress=easeProgress(rec,goal,delta,b,header);
+      const progress=direct?goal:easeProgress(rec,goal,delta,b,header);
       rec.progress=progress;
       /* Continue settling even when the next wheel event hasn't arrived yet.
          Dead-band near the endpoints prevents repeated mask toggling. */
@@ -313,10 +314,10 @@
     else canvas.classList.remove('spray-air-active');
   }
   function add(el){
-    if(records.has(el)||!el.textContent.trim())return;
-    const stencil=el.matches('.name-line>span,.feature-copy>h2,.feature-work-copy>h2,.work-title>h2,.section-heading,.contact-main>h2,#routeContent>h2,.figure-annotation>h3');
+    const art=el.matches('[data-spray="art"]');if(records.has(el)||(!art&&!el.textContent.trim()))return;
+    const stencil=art||el.matches('[data-spray="display"],.name-line>span,.feature-copy>h2,.feature-work-copy>h2,.work-title>h2,.section-heading,.contact-main>h2,#routeContent>h2,.figure-annotation>h3');
     const rec={el,seed:uid+11+records.size,hero:!!el.closest('.identity'),brand:el.matches('.brand'),stencil,progress:null,metrics:null,lastApplied:null};
-    if(stencil)el.classList.add('spray-stencil');
+    if(stencil&&!art)el.classList.add('spray-stencil');
     else el.classList.add('spray-fine');
     rec.pigment=getComputedStyle(el).color;
     records.set(el,rec);
@@ -340,7 +341,7 @@
       if(!measurable(el))return;
       const b=el.getBoundingClientRect();
       if(b.top<innerHeight*.8&&b.bottom>0&&burst){
-        rec.burst={start:now+baseDelay+Math.min(cascade,130),duration:rec.stencil?520:310};
+        rec.burst={start:now+baseDelay+Math.min(cascade,130),duration:rec.stencil?1050:540};
         rec.progress=0;cascade+=rec.stencil?180:40;
       }
     });wake();
@@ -372,7 +373,7 @@
   for(const field of ['#figureTitle','#figureText']){
     const el=document.querySelector(field);if(el)new MutationObserver(()=>{
       const rec=records.get(el);if(!rec)return;rec.metrics=null;
-      if(enabled()&&measurable(el)){const b=el.getBoundingClientRect();if(b.top<innerHeight*.8&&b.bottom>0){rec.burst={start:performance.now(),duration:rec.stencil?480:300};rec.progress=0}wake()}
+      if(enabled()&&measurable(el)){const b=el.getBoundingClientRect();if(b.top<innerHeight*.8&&b.bottom>0){rec.burst={start:performance.now(),duration:rec.stencil?1000:520};rec.progress=0}wake()}
     }).observe(el,{childList:true,characterData:true,subtree:true});
   }
   root.classList.add('spray-enhanced');pigment=color();sizeCanvas();scan();
@@ -386,12 +387,12 @@
       const b=rec.el.getBoundingClientRect();
       if(!rec.hero&&!rec.brand)continue;
       if(!nearTop||b.top>=innerHeight*.85||b.bottom<=0)continue;
-      if(rec.el.matches('.name-line>span')){
-        rec.burst={start:t+headingDelay,duration:600};headingDelay+=510;
+      if(rec.el.matches('.name-line>span,[data-spray="art"]')){
+        rec.burst={start:t+headingDelay,duration:1100,direct:true};headingDelay+=1250;
       }else if(rec.el.matches('.intro>p')){
-        rec.burst={start:t+1010+paragraphDelay,duration:280};paragraphDelay+=180;
+        rec.burst={start:t+2350+paragraphDelay,duration:580,direct:true};paragraphDelay+=520;
       }else if(rec.brand)continue;
-      else rec.burst={start:t,duration:230};
+      else rec.burst={start:t,duration:420};
       rec.progress=0;
     }
     wake();

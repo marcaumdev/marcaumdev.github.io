@@ -131,7 +131,7 @@
       }else{
         // Spray already holds its leader for 250ms. This small grace period
         // bridges a line change, without extending idle visibility too long.
-        restTimer=setTimeout(()=>{follower.classList.remove('is-active','is-carrying');stopFrame();desired=null;shown=null},85);
+        restTimer=setTimeout(()=>{follower.classList.remove('is-active','is-carrying');stopFrame();desired=null;shown=null},180);
       }
     }
     const shortest=(from,to)=>((to-from+540)%360+360)%360-180;
@@ -149,7 +149,7 @@
       follower.style.setProperty('--street-can-scale',state.scale);
       follower.style.setProperty('--street-plume-size',Math.min(56,distance)+'px');
       follower.style.setProperty('--street-plume-angle',(Math.atan2(vy,vx)*180/Math.PI)+'deg');
-      follower.style.setProperty('--street-plume-opacity',carrying?0:distance>50?.16:.33);
+      follower.style.setProperty('--street-plume-opacity',!aim.painting||carrying?0:distance>50?.16:.33);
       follower.classList.toggle('is-carrying',carrying);
     };
     function follow(now){
@@ -158,8 +158,8 @@
       const dt=followAt?Math.min(35,Math.max(8,now-followAt)):16.7; followAt=now;
       // Time constant 72ms: near completion in ~210ms; velocity is capped
       // to avoid teleporting from one independently painted element to another.
-      const amount=1-Math.exp(-dt/72);
-      const limit=(innerWidth<560?.82:1.12)*dt;
+      const amount=1-Math.exp(-dt/115);
+      const limit=(innerWidth<560?.55:.78)*dt;
       shown.x=approach(shown.x,desired.x,amount,limit);shown.y=approach(shown.y,desired.y,amount,limit);
       shown.nx=approach(shown.nx,desired.nx,amount,limit);shown.ny=approach(shown.ny,desired.ny,amount,limit);
       shown.angle=approach(shown.angle,shown.angle+shortest(shown.angle,desired.angle),amount,dt*.95);
@@ -184,11 +184,13 @@
       const top=hasLine?tip.lineTop:tip.y-clearance,bottom=hasLine?tip.lineBottom:tip.y+clearance;
       // Keep the body out of the active line, and maintain the same side over
       // most of a stroke. The tip is connected by a short physical spray plume.
-      const fromAbove=top>82||bottom>innerHeight-82;
-      const nozzleY=Math.max(8,Math.min(innerHeight-8,fromAbove?Math.min(tip.y-11,top-4):Math.max(tip.y+11,bottom+4)));
-      const nozzleX=Math.max(12,Math.min(innerWidth-12,tip.x+(dir>0?-9:9)));
-      const vx=tip.x-nozzleX,vy=tip.y-nozzleY;
-      desired={x:tip.x,y:tip.y,nx:nozzleX,ny:nozzleY,angle:Math.atan2(vy,vx)*180/Math.PI+90,scale};
+      const bodyH=128*scale, bodyHalf=32*scale+10;
+      const nozzleY=Math.max(8,Math.min(innerHeight-bodyH-9,bottom+5));
+      const hasFloor=nozzleY>=bottom+3;
+      const side=tip.x<bodyHalf+25?1:tip.x>innerWidth-bodyHalf-25?-1:(dir>0?-1:1);
+      const nozzleX=Math.max(bodyHalf,Math.min(innerWidth-bodyHalf,tip.x+side*(hasFloor?13:bodyHalf+15)));
+      const angle=Math.max(-14,Math.min(14,(tip.x-nozzleX)*.7));
+      desired={x:tip.x,y:tip.y,nx:nozzleX,ny:nozzleY,angle,scale,painting:tip.moving!==false};
       if(typeof tip.color==='string'&&CSS.supports('color',tip.color))follower.style.setProperty('--street-pigment',tip.color);
       else follower.style.removeProperty('--street-pigment');
       if(!shown){
