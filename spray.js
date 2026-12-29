@@ -5,7 +5,7 @@
   'use strict';
   const root=document.documentElement, ns='http://www.w3.org/2000/svg';
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-  if(!('IntersectionObserver' in window)||!CSS.supports('mask-image','url("#test")')) return;
+  if(!CSS.supports('mask-image','url("#test")')) return;
 
   const selector=[
     '.name-line>span','.brand','.intro>p','.edition>span:first-child',
@@ -25,7 +25,8 @@
   const canvas=document.createElement('canvas'); canvas.className='spray-air';canvas.setAttribute('aria-hidden','true');document.body.append(canvas);
   const ctx=canvas.getContext('2d');
   let dpr=1, viewW=0, viewH=0, activeFrame=0, uid=0, lastFrame=0, pigment='#d68a68';
-  const records=new Map(), active=new Set(), particles=[];
+  const records=new Map(), particles=[];
+  let lastDetail=null, lastScroll=scrollY, scrollChanged=false;
   const enabled=()=>!reduce.matches&&!root.classList.contains('motion-off')&&!document.hidden;
   const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
   const num=n=>Number(n.toFixed(4));
@@ -74,16 +75,17 @@
     mask.setAttribute('maskContentUnits','objectBoundingBox');mask.setAttribute('mask-type','alpha');
     mask.setAttribute('x','-0.04');mask.setAttribute('y','-0.04');mask.setAttribute('width','1.08');mask.setAttribute('height','1.08');
     path.setAttribute('fill','#fff');mask.append(path);defs.append(mask);
-    rec.mask=mask;rec.path=path; rec.el.style.setProperty('--spray-mask','url("#'+mask.id+'")');
+    rec.mask=mask;rec.path=path;rec.lastApplied=null; rec.el.style.setProperty('--spray-mask','url("#'+mask.id+'")');
   }
   function rectPath(y,b,h){return 'M-.04 '+num(y/h)+'H1.04V'+num(b/h)+'H-.04Z'}
   function maskAt(rec,progress,time){
     const {w,h,lines,length,font}=rec.metrics;let d='',point=null;
     const painted=length*progress;
+    if(progress<=0){rec.path.setAttribute('d','');const l=lines[0];return {x:l.x,y:l.center,lineTop:l.y,lineBottom:l.bottom,height:l.bottom-l.y,edge:clamp(font*.12,3,15)}}
     const xval=x=>num(x/w), yval=y=>num(y/h);
     for (let i=0;i<lines.length;i++){
       const l=lines[i];
-      if(painted>=l.offset+l.length){d+=rectPath(l.y,l.bottom,h);continue}
+      if(painted>=l.offset+l.length){d+=rectPath(l.y,l.bottom,h);point={x:l.right,y:l.center,lineTop:l.y,lineBottom:l.bottom,height:l.bottom-l.y,edge:clamp(font*.12,3,15)};continue}
       if(painted<l.offset)break;
       const x=l.x+clamp((painted-l.offset)/l.length,0,1)*l.length;
       const rh=l.bottom-l.y, edge=clamp(font*.12,3,15);
@@ -92,7 +94,7 @@
       d+='M-.04 '+yval(l.y)+'H'+xval(x-edge*.2);
       const segments=Math.max(8,Math.min(24,Math.ceil(rh/4)));
       for(let s=0;s<=segments;s++){
-        const ry=s/segments, wave=jitter(s,rec.seed+i*7+Math.floor(time/38));
+        const ry=s/segments, wave=jitter(s,rec.seed+i*7+Math.floor(progress*96));
         const bell=1-Math.abs(2*ry-1);
         const px=x+(bell*.52+.06+wave*.52)*edge;
         d+='L'+xval(px)+' '+yval(l.y+ry*rh);
@@ -105,7 +107,7 @@
         let r=clamp(edge*(.07+.12*Math.abs(jitter(n+2,rec.seed))),.65,2.6),rx=xval(r),rY=yval(r);
         d+='M'+xval(px-r)+' '+yval(py)+'a'+rx+' '+rY+' 0 1 0 '+num(2*rx)+' 0a'+rx+' '+rY+' 0 1 0 '+num(-2*rx)+' 0Z';
       }
-      point={x,y:l.center+Math.sin(time*.027+rec.seed)*Math.min(rh*.15,8),height:rh,edge};
+      point={x,y:l.center+Math.sin(progress*32+rec.seed)*Math.min(rh*.12,7),lineTop:l.y,lineBottom:l.bottom,height:rh,edge};
       break;
     }
     rec.path.setAttribute('d',d);
@@ -128,42 +130,118 @@
         alpha:.17+Math.random()*.54,color:i%5===0?primary:pigment});
     }
   }
-  function clean(rec){
-    active.delete(rec);
-    rec.el.classList.remove('spray-active','spray-waiting');rec.el.classList.add('spray-painted');
+  /* Scroll-linked state: every section paints as it reaches the lower reading
+     band and unpaints along precisely the same path when you scroll back up.
+     The intro also has a reversible exit through the top of the viewport. */
+  function release(rec){
+    rec.el.classList.remove('spray-active','spray-waiting');
     rec.el.style.removeProperty('--spray-mask');
     if(rec.mask)rec.mask.remove();
-    rec.mask=null;rec.path=null;rec.started=true;rec.done=true;
+    rec.mask=null;rec.path=null;
   }
-  function start(rec,delay=0){
-    if(!enabled()||!measurable(rec.el)){rec.el.classList.remove('spray-waiting');return;}
-    if(rec.started)return;
-    rec.metrics=measure(rec.el);
-    if(!rec.metrics)return;
-    const hero=rec.el.matches('.name-line>span');
-    const font=rec.metrics.font;
-    const natural=rec.metrics.length/(font>35?1.1:1.85);
-    rec.duration=hero?clamp(natural,540,810):clamp(natural,font>29?390:260,font>29?850:610);
-    rec.startAt=performance.now()+delay;
-    rec.pigment=getComputedStyle(rec.el).color;
-    rec.started=true;rec.done=false;
-    makeMask(rec);rec.el.classList.remove('spray-waiting','spray-painted');rec.el.classList.add('spray-active');
-    maskAt(rec,0,0);active.add(rec);
-    if(!activeFrame){lastFrame=performance.now();activeFrame=requestAnimationFrame(frame);}
+  function getMetrics(rec,b){
+    if(!rec.metrics||Math.abs(rec.metrics.w-b.width)>.8||Math.abs(rec.metrics.h-b.height)>.8||
+      rec.copy!==rec.el.textContent){
+      rec.copy=rec.el.textContent;rec.metrics=measure(rec.el);
+      rec.lastApplied=null;
+    }
+    return rec.metrics;
+  }
+  function emitTip(detail){
+    lastDetail=detail;
+    window.dispatchEvent(new CustomEvent('portfolio:spray-tip',{detail}));
+  }
+  function quietTip(){
+    if(lastDetail?.active)emitTip({...lastDetail,active:false});
+  }
+  function wake(){
+    if(activeFrame)return;
+    lastFrame=performance.now();activeFrame=requestAnimationFrame(frame);
+  }
+  function scrollProgress(rec,b,header){
+    if(rec.brand)return 1;
+    if(rec.hero){
+      // An intro above the fold cannot enter through the bottom initially.
+      // Let its paint recede as it exits under the fixed header and repaint
+      // when the visitor scrolls back to the beginning.
+      const span=Math.min(Math.max(24,b.height*.9),92);
+      return clamp((b.bottom-header+3)/span,0,1);
+    }
+    const start=innerHeight*.97;
+    const band=clamp(innerHeight*(rec.stencil ? .24 : .165),rec.stencil?105:76,rec.stencil?200:145);
+    return clamp((start-b.top)/band,0,1);
+  }
+  function prepare(rec,b,now){
+    let progress=scrollProgress(rec,b,rec.header);
+    let busy=false;
+    if(rec.burst&&enabled()){
+      const f=clamp((now-rec.burst.start)/rec.burst.duration,0,1);
+      if(f>=1){rec.burst=null;}
+      else{progress*=f;busy=true}
+    }
+    return {progress,busy};
   }
   function frame(now){
     activeFrame=0;
     if(!enabled()){finishAll();return}
     const delta=clamp(now-lastFrame,1,90);lastFrame=now;
-    for(const rec of active){
-      if(!rec.el.isConnected||!measurable(rec.el)){clean(rec);continue}
-      const t=clamp((now-rec.startAt)/rec.duration,0,1);
-      if(t>=1){clean(rec);continue}
-      if(t<=0)continue;
-      const motion=t<.92?t*.98:t*.75+.23; // nearly even, slight final settling
-      const point=maskAt(rec,motion,now);
-      emit(rec,point,delta);
+    const movingScroll=scrollChanged;scrollChanged=false;
+    const header=document.querySelector('.masthead')?.getBoundingClientRect().bottom||0;
+    const passes=[];let busy=false;
+    // Batch geometry reads before touching any SVG paths, to avoid layout
+    // thrashing even on the narrow viewport.
+    for(const rec of records.values()){
+      if(!rec.el.isConnected)continue;
+      if(!measurable(rec.el)){release(rec);rec.progress=null;continue}
+      const b=rec.el.getBoundingClientRect();rec.header=header;
+      if(movingScroll)rec.burst=null;
+      const {progress,busy:animating}=prepare(rec,b,now);
+      busy=busy||animating;
+      const visible=(b.top<innerHeight+4&&b.bottom>header-8&&b.left<innerWidth&&b.right>0)||rec.brand;
+      const previous=rec.progress;rec.progress=progress;
+      if(!visible){
+        release(rec);
+        rec.el.classList.remove('spray-painted');
+        continue;
+      }
+      const metrics=(progress>0&&progress<1||previous!==null&&Math.abs(progress-previous)>.001)?getMetrics(rec,b):null;
+      passes.push({rec,b,progress,previous,metrics});
     }
+
+    const candidates=[];
+    for(const {rec,b,progress,previous,metrics} of passes){
+      const changed=previous===null?0:progress-previous;
+      if(progress>=.999){
+        release(rec);rec.el.classList.add('spray-painted');rec.lastApplied=1;
+      }else if(metrics||getMetrics(rec,b)){
+        if(!rec.mask)makeMask(rec);
+        rec.el.classList.add('spray-active');rec.el.classList.remove('spray-waiting','spray-painted');
+        if(rec.lastApplied===null||Math.abs(rec.lastApplied-progress)>.001){
+          rec.point=maskAt(rec,progress,now);rec.lastApplied=progress;
+        }
+      }
+      if(Math.abs(changed)>.001&&rec.metrics){
+        if(progress>=.999||!rec.point){
+          const l=rec.metrics.lines[progress>=.999?rec.metrics.lines.length-1:0];
+          rec.point={x:progress>=.999?l.right:l.x,y:l.center,lineTop:l.y,lineBottom:l.bottom,height:l.bottom-l.y,edge:clamp(rec.metrics.font*.12,3,15)};
+        }
+        const point=rec.point,x=b.left+point.x,y=b.top+point.y;
+        if(y>=header-10&&y<innerHeight+8&&x>=-12&&x<=innerWidth+12){
+          const direction=changed>0?1:-1;
+          // Follow one physically coherent can; prioritize the biggest letter
+          // or the line already receiving paint when multiple texts overlap.
+          const weight=(rec.stencil?3.0:1)+(rec.hero?1.35:0)+(lastDetail?.target===rec.el ? .7 : 0)+Math.min(1,Math.abs(changed)*5);
+          candidates.push({rec,point,weight,detail:{x,y,angle:direction>0?0:180,progress,active:true,direction,target:rec.el,lineTop:b.top+point.lineTop,lineBottom:b.top+point.lineBottom}});
+        }
+      }
+    }
+    candidates.sort((a,b)=>b.weight-a.weight);
+    if(candidates.length){
+      const leader=candidates[0];emitTip(leader.detail);
+      // Only spray forward; rolling upward retracts the stencil and particles
+      // instead of pretending that paint is landing while it is disappearing.
+      if(leader.detail.direction>0)emit(leader.rec,leader.point,delta);
+    }else quietTip();
     if(ctx&&(particles.length||canvas.classList.contains('spray-air-active'))){
       if(viewW!==innerWidth||viewH!==innerHeight)sizeCanvas();
       canvas.classList.toggle('spray-air-active',particles.length>0);ctx.clearRect(0,0,viewW,viewH);
@@ -171,75 +249,98 @@
         const p=particles[i];p.age+=delta;
         if(p.age>=p.life){particles.splice(i,1);continue}
         p.x+=p.vx*delta/1000;p.y+=(p.vy+4)*delta/1000;
-        ctx.globalAlpha=p.alpha*(1-p.age/p.life)**1.3;ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,p.r,p.r*.83);
+        ctx.globalAlpha=p.alpha*(1-p.age/p.life)**1.3;ctx.fillStyle=p.color;
+        // The mist has a mix of tiny particulate grains and round drops.
+        if(p.r<1.05)ctx.fillRect(p.x,p.y,p.r,p.r);
+        else {ctx.beginPath();ctx.ellipse(p.x,p.y,p.r*.64,p.r*.5,.22,0,Math.PI*2);ctx.fill()}
       }
       ctx.globalAlpha=1;
     }
-    if(active.size||particles.length)activeFrame=requestAnimationFrame(frame);else canvas.classList.remove('spray-air-active');
+    if(busy||particles.length||candidates.length)activeFrame=requestAnimationFrame(frame);
+    else canvas.classList.remove('spray-air-active');
   }
-  const observer=new IntersectionObserver(entries=>{
-    if(!enabled())return;
-    let cascade=0;
-    const showing=entries.filter(e=>e.isIntersecting&&measurable(e.target));
-    showing.sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top||a.boundingClientRect.left-b.boundingClientRect.left);
-    for(const entry of showing){
-      const rec=records.get(entry.target);if(!rec||rec.started)continue;
-      observer.unobserve(entry.target);start(rec,Math.min(cascade,175));cascade+=entry.target.matches('.name-line>span')?150:46;
-    }
-  },{threshold:0.12,rootMargin:'0px 0px -22px 0px'});
   function add(el){
     if(records.has(el)||!el.textContent.trim())return;
-    const rec={el,seed:uid+11+records.size,started:false,done:false};
-    records.set(el,rec);observer.observe(el);
-    if(enabled()&&measurable(el)){
-      const b=el.getBoundingClientRect();
-      // Only queue currently visible noninteractive paint targets; do not hide
-      // a focusable link or an entire offscreen page waiting for an observer.
-      if(b.top>=0&&b.top<innerHeight&&b.bottom>0&&!el.closest('a,button')&&b.height<innerHeight)el.classList.add('spray-waiting');
-    }
+    const stencil=el.matches('.name-line>span,.feature-copy>h2,.feature-work-copy>h2,.work-title>h2,.section-heading,.contact-main>h2,#routeContent>h2,.figure-annotation>h3');
+    const rec={el,seed:uid+11+records.size,hero:!!el.closest('.identity'),brand:el.matches('.brand'),stencil,progress:null,metrics:null,lastApplied:null};
+    if(stencil)el.classList.add('spray-stencil');
+    else el.classList.add('spray-fine');
+    rec.pigment=getComputedStyle(el).color;
+    records.set(el,rec);
   }
   function scan(scope=document){scope.querySelectorAll(selector).forEach(add)}
   function finishAll(){
     if(activeFrame)cancelAnimationFrame(activeFrame);activeFrame=0;
-    for(const rec of active)clean(rec);
-    records.forEach(rec=>rec.el.classList.remove('spray-waiting'));
-    particles.length=0;canvas.classList.remove('spray-air-active');if(ctx)ctx.clearRect(0,0,viewW,viewH);
+    for(const rec of records.values()){release(rec);rec.burst=null;rec.progress=1;rec.el.classList.add('spray-painted')}
+    particles.length=0;canvas.classList.remove('spray-air-active');if(ctx)ctx.clearRect(0,0,viewW,viewH);quietTip();
   }
-  function repaintScope(scope){
-    if(!scope||!enabled())return;
-    scan(scope);
+  function clearDetached(){
+    for(const [el,rec] of records)if(!el.isConnected){release(rec);records.delete(el)}
+  }
+  function repaintScope(scope,burst=true,baseDelay=0){
+    if(!scope)return;
+    scan(scope);clearDetached();if(!enabled())return;
+    let cascade=0;const now=performance.now();
     scope.querySelectorAll(selector).forEach(el=>{
       const rec=records.get(el);if(!rec)return;
-      if(rec.started&&!active.has(rec)){
-        rec.started=false;rec.done=false;el.classList.remove('spray-painted');observer.observe(el);
+      rec.metrics=null;
+      if(!measurable(el))return;
+      const b=el.getBoundingClientRect();
+      if(b.top<innerHeight*.8&&b.bottom>0&&burst){
+        rec.burst={start:now+baseDelay+Math.min(cascade,130),duration:rec.stencil?520:310};
+        rec.progress=0;cascade+=rec.stencil?180:40;
       }
-      if(measurable(el)){const b=el.getBoundingClientRect();if(b.bottom>0&&b.top<innerHeight)start(rec,60)}
-    });
+    });wake();
   }
-  // CSS classes set by the host toggle are the single source of truth.
   const preferences=new MutationObserver(changes=>{
     pigment=color();
-    // A language switch can replace text and wrap it differently. Release any
-    // old geometry immediately, then let the new localized content be painted
-    // on later intersections; never hold an outdated mask across a translation.
-    if(changes.some(m=>m.attributeName==='lang')){finishAll();}
-    if(!enabled())finishAll();else records.forEach(rec=>{if(!rec.started)observer.observe(rec.el)});
+    if(changes.some(m=>m.attributeName==='lang')){
+      finishAll();for(const rec of records.values())rec.metrics=null;
+    }
+    if(!enabled())finishAll();else wake();
   });
   preferences.observe(root,{attributes:true,attributeFilter:['class','data-theme','lang']});
-  reduce.addEventListener('change',()=>{if(!enabled())finishAll();else records.forEach(rec=>{if(!rec.started)observer.observe(rec.el)})});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)finishAll();else records.forEach(rec=>{if(!rec.started)observer.observe(rec.el)})});
-  let resizeTimer;addEventListener('resize',()=>{finishAll();clearTimeout(resizeTimer);resizeTimer=setTimeout(sizeCanvas,100)},{passive:true});
+  reduce.addEventListener('change',()=>{if(!enabled())finishAll();else wake()});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)finishAll();else wake()});
+  addEventListener('scroll',()=>{
+    if(Math.abs(scrollY-lastScroll)>0.25){scrollChanged=true;lastScroll=scrollY;}if(enabled())wake();
+  },{passive:true});
+  let resizeTimer;
+  addEventListener('resize',()=>{finishAll();clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{
+    sizeCanvas();for(const rec of records.values())rec.metrics=null;if(enabled())wake();
+  },70)},{passive:true});
+  if(document.fonts?.ready)document.fonts.ready.then(()=>{for(const rec of records.values())rec.metrics=null;if(enabled())wake()});
   const route=document.querySelector('#routeContent');
-  if(route)new MutationObserver(()=>{for(const [el,rec] of records)if(!el.isConnected){if(rec.mask)rec.mask.remove();active.delete(rec);observer.unobserve(el);records.delete(el)}scan(route)}).observe(route,{childList:true});
+  if(route)new MutationObserver(()=>repaintScope(route)).observe(route,{childList:true});
   const feature=document.querySelector('#featureWindow');
-  if(feature)new MutationObserver(()=>{const pane=feature.querySelector('[id^="feature"]:not([inert])');if(pane)repaintScope(pane)}).observe(feature,{attributes:true,attributeFilter:['data-view']});
+  if(feature)new MutationObserver(()=>{const pane=feature.querySelector('[id^="feature"]:not([inert])');if(pane)repaintScope(pane,true,220)}).observe(feature,{attributes:true,attributeFilter:['data-view']});
   const caseBody=document.querySelector('#caseBody');
-  if(caseBody)new MutationObserver(()=>{if(!caseBody.hidden)repaintScope(caseBody)}).observe(caseBody,{attributes:true,attributeFilter:['hidden']});
+  if(caseBody)new MutationObserver(()=>{if(!caseBody.hidden)repaintScope(caseBody);else wake()}).observe(caseBody,{attributes:true,attributeFilter:['hidden']});
   for(const field of ['#figureTitle','#figureText']){
-    const el=document.querySelector(field);if(el)new MutationObserver(()=>{const rec=records.get(el);if(!rec)return;clean(rec);rec.started=false;rec.done=false;observer.observe(el);if(enabled())start(rec,40)}).observe(el,{childList:true,characterData:true,subtree:true});
+    const el=document.querySelector(field);if(el)new MutationObserver(()=>{
+      const rec=records.get(el);if(!rec)return;rec.metrics=null;
+      if(enabled()&&measurable(el)){const b=el.getBoundingClientRect();if(b.top<innerHeight*.8&&b.bottom>0){rec.burst={start:performance.now(),duration:rec.stencil?480:300};rec.progress=0}wake()}
+    }).observe(el,{childList:true,characterData:true,subtree:true});
   }
-  root.classList.add('spray-enhanced');
-  pigment=color();sizeCanvas();scan();
-  // fail-open if IO misses an initially queued inline fragment.
-  setTimeout(()=>records.forEach(rec=>{if(!rec.started)rec.el.classList.remove('spray-waiting')}),900);
+  root.classList.add('spray-enhanced');pigment=color();sizeCanvas();scan();
+  // Serialize the first strokes just enough that a single can has a believable
+  // journey across the two name fragments and the short introductory copy.
+  if(enabled()){
+    const t=performance.now();let headingDelay=0,paragraphDelay=0;
+    const nearTop=scrollY<30;
+    for(const rec of records.values()){
+      if(!measurable(rec.el))continue;
+      const b=rec.el.getBoundingClientRect();
+      if(!rec.hero&&!rec.brand)continue;
+      if(!nearTop||b.top>=innerHeight*.85||b.bottom<=0)continue;
+      if(rec.el.matches('.name-line>span')){
+        rec.burst={start:t+headingDelay,duration:600};headingDelay+=510;
+      }else if(rec.el.matches('.intro>p')){
+        rec.burst={start:t+1010+paragraphDelay,duration:280};paragraphDelay+=180;
+      }else if(rec.brand)continue;
+      else rec.burst={start:t,duration:230};
+      rec.progress=0;
+    }
+    wake();
+  }else finishAll();
 })();

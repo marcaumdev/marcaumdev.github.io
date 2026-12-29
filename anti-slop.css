@@ -244,3 +244,402 @@
   .timeline .year{font-size:1.5rem}
   .pub-list article{grid-template-columns:63px minmax(0,1fr)}
 }
+
+/* V8 — editorial structure, not merely different paint on the same layout.
+   Each chapter has its own composition. The existing portrait collage is untouched:
+   no styles on .portrait-art or any of its descendants. */
+
+/* The first portrait remains the visual lead, while the title and descriptor
+   recede into a cover-style mast. Don't repeat a generic decoration in every chapter. */
+.identity{padding-top:clamp(16px,2.4vw,28px);padding-bottom:clamp(20px,3vw,36px)}
+.identity .intro{max-width:760px}
+.identity .intro p:not(.subtitle){line-height:1.4}
+.section::before,.contact::before{content:none}
+.feature-window{margin-bottom:12px}
+.feature-top{padding-block:3px 8px}
+.feature-bottom{padding-top:0}
+.feature-mark{font-size:.65rem;letter-spacing:.04em}
+.feature-bottom>span{letter-spacing:.035em}
+.feature-copy h2,.feature-work-copy h2{font-size:clamp(3.25rem,6.5vw,6.5rem)}
+.feature-copy p,.feature-work-copy p{max-width:39ch}
+.feature-switch button[aria-pressed=true]{font-weight:600}
+
+/* Three disciplines — think record-shop dividers / a mural index.
+   A typographic choice on the left, a large route illustration and story at right.
+   Route numbers are not generic badge rows; the selected number is painted in place. */
+.atlas-workspace{
+  margin-top:clamp(36px,5vw,70px);padding-top:17px;
+  position:relative;align-items:start;
+}
+.atlas-workspace .map-wrap{min-width:0}
+.route-identity .route-controls{align-items:flex-start}
+.route-controls button,.route-controls button:last-child{
+  font:700 clamp(1.25rem,3vw,2.4rem)/1.08 var(--display);
+  letter-spacing:-.015em;position:relative;border-bottom:0;
+  transition:color .18s ease,transform .22s var(--ease);
+}
+.route-controls button>span:first-child{
+  font:500 .72rem/1 var(--mono);align-self:flex-start;margin-top:5px;
+  letter-spacing:.015em
+}
+.route-controls button[aria-pressed=true],
+html[data-theme=light] .route-controls button[aria-pressed=true]{
+  color:var(--accent-text);border:0;
+}
+.route-controls button[aria-pressed=true]::after{
+  content:"";position:absolute;height:3px;left:24px;right:0;bottom:6px;
+  background:currentColor;transform:rotate(-2deg);
+  clip-path:polygon(0 45%,14% 10%,43% 30%,61% 0,100% 22%,95% 85%,48% 68%,0 100%)
+}
+.route-controls button[aria-pressed=true]>span:first-child{color:var(--ink)}
+.route-controls button:focus-visible{outline-offset:3px}
+.field-note{
+  min-width:0;padding:4px 0 0;gap:clamp(14px,2.5vw,30px);
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  align-items:center
+}
+.field-top{grid-column:1/-1;display:flex;flex-direction:row;justify-content:start;gap:12px;align-items:baseline;margin:0;padding:0;border:0}
+.field-top #routeNo{font:700 1.65rem/.8 var(--display);color:var(--accent-text)}
+.field-top>span:nth-child(2){color:var(--muted);letter-spacing:.08em;font-size:.66rem}
+.field-note #routeContent{grid-column:2;display:block;min-width:0}
+.field-note #routeContent h2{font:700 clamp(2rem,3.4vw,3.35rem)/.98 var(--display);margin:0 0 9px}
+.field-note #routeContent p{font-size:1rem;line-height:1.46;margin:0 0 13px;max-width:48ch}
+.field-note #routeContent ul{font-size:.79rem;line-height:1.4;margin:0 0 6px}
+.field-note #routeContent li{padding:3px 0}
+.field-note #routeContent a{margin:7px 0 0;min-height:44px;display:inline-flex;align-items:center}
+.route-artwork{
+  min-width:0;margin:0;grid-column:1;align-self:center;
+  display:grid;place-items:center;position:relative
+}
+.route-artwork img,.route-artwork svg{display:block;width:100%;height:auto;max-height:340px;object-fit:contain}
+.route-artwork figcaption{font:500 .72rem/1.45 var(--mono);color:var(--muted);padding-top:4px;text-align:center}
+.field-bottom{grid-column:1/-1;align-self:end;flex-direction:row;justify-content:flex-end;gap:14px;font:.67rem/1.3 var(--mono);margin:0}
+@media(min-width:900px){
+  .atlas-workspace{
+    display:grid;grid-template-columns:minmax(185px,.83fr) minmax(0,2.35fr);
+    gap:clamp(26px,5vw,70px)
+  }
+  .route-identity .route-controls{flex-direction:column;gap:5px}
+  .route-controls button,.route-controls button:last-child{font-size:clamp(1.65rem,3.1vw,2.7rem);padding-block:9px 12px;min-height:54px;width:max-content;max-width:100%;text-align:start}
+  .route-controls button[aria-pressed=true]{transform:translateX(6px)}
+  .field-note{grid-template-columns:minmax(0,1fr) minmax(240px,1fr);gap:13px clamp(19px,3vw,42px)}
+  .route-artwork{grid-column:1;grid-row:2}
+  .field-note #routeContent{grid-column:2;grid-row:2}
+}
+@media(min-width:741px) and (max-width:899px){
+  .atlas-workspace{display:block}
+  .route-identity .route-controls{gap:28px;margin-bottom:24px}
+  .field-note{padding-top:0}
+  .route-artwork img,.route-artwork svg{max-height:300px}
+}
+
+/* Report cover: FREnTE is the headline. Context is a marginal story, then an
+   uninterrupted print surface with evidence. Its contribution and Git explorations
+   form opposite bottom columns rather than a series of list/table components. */
+.work .work-inner{width:100%;margin:0}
+.work-title{display:block}
+.work-title h2{font:700 clamp(6rem,14vw,12.5rem)/.78 var(--display);margin:0;letter-spacing:-.035em}
+.work-meta{
+  margin:18px 0 0;padding-left:0;border-left:0;
+  display:flex;flex-wrap:wrap;gap:7px 16px;text-align:left;max-width:none;
+  font:500 .69rem/1.35 var(--mono)
+}
+.work-meta span:last-child{color:var(--accent-text)}
+.case-summary{display:flex;flex-direction:column;align-items:flex-start;justify-content:end;gap:7px;margin:18px 0 25px}
+.case-summary p{font-size:clamp(1.03rem,1.6vw,1.25rem);max-width:48ch}
+.case-summary a{font-size:.92rem}
+.figure-explorer{margin-top:15px}
+.figure-controls{
+  gap:18px;position:relative;
+  align-items:end;justify-content:flex-start;padding-bottom:17px
+}
+.figure-controls button{font:550 .9rem/1.4 var(--sans);gap:8px}
+.figure-controls button>span:first-child{font-size:.7rem}
+.figure-annotation{position:relative;align-self:end}
+.figure-annotation h3{font-size:clamp(2.55rem,4vw,4.05rem);line-height:.91}
+.figure-annotation p{font-size:.96rem}
+.source-footer{font-size:.65rem;margin-top:0}
+.case-detail{
+  margin-top:18px;padding:0 0 3px;border:0;
+}
+.case-detail button{
+  font:700 clamp(1.25rem,2vw,1.65rem)/1.1 var(--display);
+  color:var(--accent-text);align-items:center;gap:14px;min-height:44px;
+  border-bottom:1px solid var(--strong);text-align:left
+}
+.case-detail ol{grid-template-columns:1fr;gap:12px}
+.case-detail li{
+  border-left:0;padding:0 0 0 19px;position:relative;
+}
+.case-detail li:before{
+  content:"";position:absolute;left:0;top:.85em;width:9px;height:2px;
+  background:var(--accent);transform:rotate(-10deg)
+}
+.case-detail li p{margin:2px 0 0}
+.other-work{padding-top:0;align-self:start}
+.other-work h3{font:500 .7rem/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;margin:0 0 10px;color:var(--accent-text)}
+.other-work>a{
+  display:grid;grid-template-columns:25px minmax(0,1fr) 22px;
+  gap:3px 10px;border:0;padding:10px 0;min-height:44px;align-items:baseline
+}
+.other-work>a>span:first-child{grid-column:1;grid-row:1;font-size:.66rem}
+.other-work>a>strong{
+  grid-column:2;grid-row:1;font:700 clamp(1.6rem,2.8vw,2.6rem)/.94 var(--display);
+  color:var(--ink);text-decoration:none
+}
+.other-work>a>span:nth-last-child(2){grid-column:2;grid-row:2;color:var(--muted);font-size:.68rem}
+.other-work>a>span:last-child{grid-column:3;grid-row:1;font-size:1.1rem;color:var(--accent-text)}
+.other-work>a:last-of-type{border:0}
+.other-work>a:hover strong{color:var(--accent-text)}
+@media(min-width:900px){
+  .work .work-inner{
+    display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);
+    gap:25px clamp(36px,6vw,96px);align-items:end
+  }
+  .work-title{grid-column:1;grid-row:1}
+  .case-summary{grid-column:2;grid-row:1;margin:0 0 4px}
+  .figure-explorer{grid-column:1/-1;grid-row:2}
+  .figure-content{grid-template-columns:minmax(0,1.75fr) minmax(220px,.65fr);gap:clamp(30px,7vw,100px)}
+  .figure-border{transform:rotate(-.65deg);box-shadow:7px 7px 0 color-mix(in srgb,var(--ink) 11%,transparent)}
+  .case-detail{grid-column:1;grid-row:3;margin:15px 0 0;align-self:start;padding-inline-end:8px}
+  .other-work{grid-column:2;grid-row:3;margin:15px 0 0}
+}
+
+/* Three moments, not three equal rows.
+   SENAI is the most recent chapter: an enlarged date, title and narrative.
+   Two earlier experiences follow as a deliberately uneven two-column footnote. */
+.timeline-section>div:last-child{display:block}
+.timeline-section .section-heading{
+  max-width:none;font-size:clamp(4.15rem,7.5vw,8rem);line-height:.88;margin:0 0 clamp(32px,5vw,66px)
+}
+.timeline-section .painted-title::after{width:78%}
+.timeline{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:30px clamp(28px,6vw,90px);align-items:start}
+.timeline article{
+  display:block;position:relative;padding:0 0 0;margin:0;min-width:0;
+  border:0;align-self:start
+}
+.timeline article::before,.timeline article:not(:last-child)::after{content:none}
+.timeline .year{font:700 clamp(2.5rem,5.2vw,5.2rem)/.86 var(--display);margin:0 0 13px}
+.timeline .year::after{display:none}
+.timeline h3{font:700 clamp(1.75rem,3.1vw,3rem)/.96 var(--display);margin:0 0 5px}
+.timeline .role{font-size:1rem;line-height:1.3}
+.timeline p{font-size:.94rem;line-height:1.5;max-width:49ch;margin:10px 0 0}
+.timeline article:first-child{
+  grid-column:1/-1;display:grid;grid-template-columns:minmax(180px,.65fr) minmax(0,1.35fr);
+  align-items:center;gap:clamp(19px,4vw,68px);margin:0 0 14px;
+}
+.timeline article:first-child .year{
+  margin:0;font-size:clamp(4.5rem,11vw,10rem);letter-spacing:-.055em;line-height:.85;white-space:nowrap
+}
+.timeline article:first-child h3{font-size:clamp(3.1rem,6.8vw,6.2rem);margin:0 0 7px}
+.timeline article:first-child p{max-width:58ch}
+.timeline article:nth-child(2){margin-left:clamp(0px,3vw,42px);padding-top:20px;border-top:1px solid var(--line)}
+.timeline article:nth-child(3){margin-top:clamp(7px,3vw,32px);padding-top:20px;border-top:1px solid var(--line)}
+
+/* Research notes: featured reading, two short companions, researcher imprint.
+   A typeset journal instead of four equal table entries. */
+.publications .section-heading{
+  display:block;max-width:max-content;font-size:clamp(4.2rem,8vw,8.2rem);margin:0 0 clamp(28px,5vw,64px)
+}
+.pub-list{
+  display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);
+  gap:34px clamp(28px,5vw,75px);width:100%;max-width:none;margin:0;align-items:start
+}
+.pub-list article,.pub-list article+article,.pub-list article:has(+article){
+  border:0;display:block;padding:0;margin:0;min-width:0
+}
+.pub-list article>span:not(.spray-overlay){
+  display:inline-block;margin:0 0 13px;padding-top:0;
+  font:650 .77rem/1 var(--mono);letter-spacing:.1em;color:var(--accent-text)
+}
+.pub-list article h3{
+  font:700 clamp(1.9rem,3.8vw,3.6rem)/.99 var(--display);
+  max-width:26ch;letter-spacing:-.018em
+}
+.pub-list article p{font-size:.95rem;line-height:1.5;max-width:55ch;margin:9px 0}
+.pub-list article:first-child{
+  grid-column:1/-1;position:relative;padding-bottom:20px;
+  border-bottom:1px solid var(--line)
+}
+.pub-list article:first-child h3{
+  font-size:clamp(2.45rem,6.3vw,6.1rem);max-width:25ch;line-height:.91
+}
+.pub-list .pub-link{min-height:44px;display:inline-flex;align-items:center;overflow-wrap:anywhere}
+.pub-list article:nth-child(2){padding-top:0}
+.pub-list article:nth-child(3){margin-top:clamp(0px,2.9vw,30px)}
+.pub-list article:last-child{
+  grid-column:1/-1;display:flex;align-items:baseline;justify-content:start;
+  gap:14px 25px;flex-wrap:wrap;margin-top:5px;padding-top:17px;
+  border-top:1px solid var(--line);
+}
+.pub-list article:last-child>span{margin:0}
+.pub-list article:last-child>div{
+  display:flex;align-items:baseline;gap:10px 24px;flex-wrap:wrap
+}
+.pub-list article:last-child h3{max-width:none;font:550 1.03rem/1.2 var(--sans);letter-spacing:0}
+.pub-list article:last-child p{margin:0;color:var(--muted);font-size:.84rem}
+.pub-list article:last-child h3 .pub-link{font-size:1.03rem}
+.education-line{
+  width:100%;max-width:none;margin:42px 0 0;display:grid;grid-template-columns:minmax(85px,.38fr) minmax(0,1.62fr);
+  gap:17px clamp(20px,5vw,60px);padding:0
+}
+.education-line h3{font:700 clamp(1.8rem,3.4vw,3.6rem)/.9 var(--display)}
+.education-line>div{display:block;padding-top:4px}
+.education-line b{line-height:1.35;display:block}
+.education-line p{margin:3px 0 14px;font-size:.9rem}
+@media(min-width:900px){
+  .publications .pub-list{width:92%;margin-left:auto}
+  .pub-list article:first-child{display:grid;grid-template-columns:100px minmax(0,1fr);gap:22px;padding-bottom:28px}
+  .pub-list article:first-child>span{align-self:start;padding-top:6px}
+  .pub-list article:first-child>div{min-width:0}
+  .education-line{width:92%;margin-left:auto}
+}
+
+/* Last poster: giant open call; two real destination links with labels above.
+   The contacts read as an exit sign, not repeated list widgets. */
+.contact-main{align-items:start;gap:30px}
+.contact-main h2{
+  max-width:10ch;line-height:.83;font-size:clamp(4.5rem,11.5vw,11rem);margin:0 0 22px
+}
+.contact-lines{padding:0}
+.contact-lines a,.contact-lines a:last-child{
+  border:0;display:grid;grid-template-columns:minmax(0,1fr) 25px;gap:5px 12px;
+  min-height:55px;margin:0 0 16px;padding:7px 0;text-decoration:none
+}
+.contact-lines a span:first-child{grid-column:1;grid-row:1;font:.73rem/1.35 var(--mono);color:var(--muted);max-width:unset}
+.contact-lines a strong{grid-column:1;grid-row:2;display:inline-block;font:700 clamp(2.2rem,4.5vw,4.7rem)/.9 var(--display);text-decoration:none;color:var(--ink)}
+.contact-lines a span:last-child{grid-column:2;grid-row:2;align-self:center;color:var(--accent-text);font-size:1.25rem}
+.contact-lines a:hover strong{text-decoration:underline;text-decoration-color:var(--accent-text);text-underline-offset:5px}
+
+@media(max-width:740px){
+  .identity{padding-bottom:20px}
+  .feature-copy h2,.feature-work-copy h2{font-size:clamp(3rem,12vw,3.75rem)}
+  .feature-copy p,.feature-work-copy p{margin-inline:auto}
+  .feature-mark{font-size:.58rem}
+  .atlas-workspace{margin-top:29px;padding-top:0;display:block}
+  .route-identity .route-controls{gap:5px;align-items:center;justify-content:space-between;flex-wrap:nowrap}
+  .route-controls button,.route-controls button:last-child{
+    font:700 clamp(1.15rem,4.6vw,1.55rem)/1.1 var(--display);
+    letter-spacing:-.01em;gap:4px;min-height:47px;padding:6px 3px 10px;white-space:nowrap
+  }
+  .route-controls button>span:first-child{font-size:.55rem;margin-top:2px}
+  .route-controls button[aria-pressed=true]::after{left:13px;bottom:9px;height:2px}
+  .field-note{display:grid;grid-template-columns:minmax(0,1fr);gap:11px;padding-top:12px}
+  .field-top{justify-content:flex-start;gap:7px;grid-column:1}
+  .field-top #routeNo{font-size:1.45rem}
+  .route-artwork{grid-column:1;grid-row:auto;margin:0 auto;width:min(100%,330px)}
+  .route-artwork img,.route-artwork svg{max-height:270px}
+  .field-note #routeContent{grid-column:1}
+  .field-note #routeContent h2{font-size:2.5rem;margin-bottom:6px}
+  .field-note #routeContent p{font-size:.97rem;margin-bottom:8px}
+  .field-note #routeContent ul{display:flex;flex-wrap:wrap;gap:0 14px;margin-bottom:5px}
+  .field-bottom{grid-column:1;justify-content:space-between}
+  .work-title h2{font-size:clamp(5.8rem,21vw,7.4rem)}
+  .work-meta{margin-top:13px;gap:5px 8px;font-size:.63rem}
+  .case-summary{margin-block:13px 22px;gap:4px}
+  .figure-explorer{margin-top:0}
+  .figure-annotation h3{font-size:2.7rem;margin-top:7px}
+  .case-detail{margin-top:15px}
+  .other-work{margin-top:26px}
+  .other-work>a>strong{font-size:2rem}
+  .timeline-section .section-heading,.publications .section-heading{
+    font-size:clamp(4.1rem,16vw,5.2rem);margin-bottom:23px;line-height:.9
+  }
+  .timeline{display:block}
+  .timeline article:first-child{
+    display:block;margin:0 0 26px;
+  }
+  .timeline article:first-child .year{
+    font-size:clamp(3.9rem,18vw,5.5rem);margin-bottom:8px;white-space:nowrap
+  }
+  .timeline article:first-child h3{font-size:clamp(3.05rem,11vw,4.35rem)}
+  .timeline article:nth-child(2),.timeline article:nth-child(3){
+    margin:0 0 22px;padding-top:13px;
+    display:grid;grid-template-columns:72px minmax(0,1fr);gap:13px;align-items:start;
+  }
+  .timeline article:nth-child(2) .year,.timeline article:nth-child(3) .year{
+    font-size:clamp(1.7rem,7vw,2.2rem);margin:0;line-height:1
+  }
+  .timeline article:nth-child(2) h3,.timeline article:nth-child(3) h3{font-size:clamp(1.7rem,7.2vw,2.3rem)}
+  .timeline p,.timeline .role{font-size:.92rem}
+  .pub-list{display:block}
+  .pub-list article:first-child{padding-bottom:22px}
+  .pub-list article:first-child h3{font-size:clamp(2.45rem,11.5vw,3.75rem)}
+  .pub-list article:nth-child(2),.pub-list article:nth-child(3){margin-top:24px}
+  .pub-list article:nth-child(3){
+    border-left:2px solid var(--strong);padding-left:12px;margin-left:6px
+  }
+  .pub-list article h3{font-size:clamp(2.1rem,8.3vw,2.85rem)}
+  .pub-list article>span:not(.spray-overlay){margin-bottom:9px}
+  .pub-list article p{font-size:.91rem;margin-block:7px}
+  .pub-list article:last-child{margin-top:24px;padding-top:13px;display:block}
+  .pub-list article:last-child>div{gap:0}
+  .pub-list article:last-child>span{margin-block:0 4px}
+  .education-line{display:block;margin-top:30px}
+  .education-line h3{margin-bottom:13px;font-size:2.35rem}
+  .contact-main h2{font-size:clamp(4.4rem,17vw,6rem);max-width:9ch}
+  .contact-lines a strong{font-size:3rem}
+}
+@media(max-width:360px){
+  .route-controls button,.route-controls button:last-child{font-size:1.13rem}
+  .route-controls button>span:first-child{font-size:.51rem}
+  .timeline article:nth-child(2),.timeline article:nth-child(3){grid-template-columns:62px minmax(0,1fr);gap:9px}
+  .timeline article:nth-child(2) .year,.timeline article:nth-child(3) .year{font-size:1.65rem}
+}
+
+/* Cover correction: the portrait must visibly enter the first screen, not wait
+   underneath a centered corporate hero. A two-column editorial title in wide
+   viewports; compact left-aligned title and actions on mobile. */
+@media(min-width:900px){
+  .identity{
+    display:grid;grid-template-columns:minmax(0,1.55fr) minmax(255px,.8fr);
+    gap:clamp(17px,3.75vw,57px);align-items:end;text-align:left;
+    padding-top:clamp(22px,3vw,41px);padding-bottom:18px
+  }
+  .identity-col{align-self:end;min-width:0}
+  .identity .edition{justify-content:flex-start;gap:9px}
+  .identity .name{
+    justify-content:flex-start;gap:.12em;flex-wrap:nowrap;
+    font-size:clamp(4rem,7vw,8rem);white-space:nowrap;
+    margin:14px 0 0;text-align:left
+  }
+  .identity .intro{max-width:100%;padding:0 0 3px;text-align:left}
+  .identity .intro .subtitle{font-size:clamp(1rem,1.45vw,1.25rem);line-height:1.3;margin:0 0 6px}
+  .identity .intro p:not(.subtitle){font-size:.9rem;line-height:1.4;margin:0}
+  .identity .plainlinks{justify-content:flex-start;gap:4px 14px;margin-top:7px}
+  .identity .plainlinks a{font-size:.81rem;min-height:44px;padding:4px 0}
+  .identity .street-sign{right:0;top:-11px;width:clamp(58px,6.2vw,89px)}
+  .atlas .section-index{padding:0 0 1px}
+  .feature-top{padding:0 0 4px}
+  .feature-slide{padding-block:clamp(8px,1.3vw,16px)}
+}
+@media(min-width:741px) and (max-width:899px){
+  .identity{padding-top:18px;padding-bottom:17px;gap:6px}
+  .identity .name{margin-top:5px;line-height:.83}
+  .identity .plainlinks{margin-top:4px}
+  .feature-top{padding-block:0 3px}
+  .feature-slide{padding-top:7px}
+}
+@media(max-width:740px){
+  .identity{text-align:left;align-items:flex-start;padding-top:15px;padding-bottom:13px;gap:5px}
+  .identity .edition{justify-content:flex-start;gap:7px;letter-spacing:.035em}
+  .identity .name{
+    justify-content:flex-start;line-height:.86;gap:.12em;
+    font-size:clamp(3.2rem,13.3vw,5.7rem);margin:8px 0 4px;
+  }
+  .identity .intro{padding:0}
+  .identity .intro .subtitle,.identity .intro p:not(.subtitle){padding:0;margin:0;line-height:1.34}
+  .identity .intro .subtitle{font-size:1.01rem;margin-bottom:5px}
+  .identity .intro p:not(.subtitle){font-size:.9rem}
+  .identity .plainlinks{justify-content:flex-start;margin-top:3px;gap:3px 13px}
+  .identity .plainlinks a,.identity .plainlinks .resume-view,.identity .plainlinks .resume-download{font-size:.83rem;min-height:41px;padding:3px 2px}
+  .atlas .section-index{padding:0 0 2px}
+  .feature-top{padding-block:0 2px}
+  .feature-switch button{min-height:37px}
+  .feature-slide{padding-top:12px;gap:14px}
+}
+@media(max-width:360px){
+  .identity .name{font-size:clamp(2.85rem,13.75vw,3.15rem)}
+  .identity .plainlinks{gap:2px 9px}
+  .identity .plainlinks a{font-size:.76rem}
+}

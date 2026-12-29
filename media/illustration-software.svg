@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" role="img" aria-labelledby="t d">
+<title id="t">Integração entre sistemas</title><desc id="d">Ilustração editorial: cabos e conectores costuram dois terminais de computador.</desc>
+<defs>
+ <pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="1" cy="2" r="1.1" fill="#201a17" opacity=".48"/><circle cx="5" cy="6" r=".65" fill="#201a17" opacity=".28"/></pattern>
+ <pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0v10" stroke="#f3e8d5" stroke-width="1.2" opacity=".35"/></pattern>
+ <clipPath id="paper"><path d="M22 61l43-7 29 8 15-16 31 5 34-8 34 6 22-9 49 5 57-14 39 8 53-2 12 7 35-11 41 5 27-8 31 3-6 18 7 23-5 32 8 47-7 29 9 33-8 20 6 36-11 16 8 36-8 22-19-5-20 9-35-5-24 7-32-4-24 8-17-9-33 10-54-4-37 6-24-3-43 6-31-6-52 7-43-6-33 11-17-9 4-32-8-30 7-22-10-40 6-30-8-26 8-28-5-28Z"/></clipPath>
+</defs>
+<g clip-path="url(#paper)">
+ <path fill="#e8dbc5" d="M0 0h600v400H0z"/>
+ <path fill="#bf5b3e" d="M-33 319 617 32 630 105-9 392Z"/>
+ <path fill="url(#dots)" opacity=".85" d="M-28 325 630 38v22L-19 354zM-10 378l610-270v17L-7 394Z"/>
+ <path opacity=".5" stroke="#a69b89" stroke-width="1.4" d="M25 82l550-29M38 355l525-22M47 107l174-9M367 284l183-9M322 345l217-11"/>
+ <path d="M21 61v340h14V61M579 37h-8v348h9" fill="url(#dots)"/>
+ <!-- staggered duplicate ink registration -->
+ <path d="M190 246C98 336 179 359 265 304S394 222 373 153 404 69 462 118" fill="none" stroke="#b95036" stroke-width="20" stroke-linecap="round" opacity=".6" transform="translate(8 6)"/>
+ <path d="M190 246C98 336 179 359 265 304S394 222 373 153 404 69 462 118" fill="none" stroke="#1c1917" stroke-width="24" stroke-linecap="round"/>
+ <path d="M190 246C98 336 179 359 265 304S394 222 373 153 404 69 462 118" fill="none" stroke="#e6d7bc" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 15"/>
+ <!-- laptop/punched terminal, drawn off-register -->
+ <g transform="translate(67 83) rotate(-11 93 79)">
+  <path d="M4 12Q6 4 18 3L181 1q12 0 13 11l-2 124-188-1z" fill="#bc593c" transform="translate(7 6)"/>
+  <path d="M3 9Q7 1 17 1l164-1q13 1 13 12l-2 123-189 1Z" fill="#201b18" stroke="#201b18" stroke-width="5"/>
+  <path d="M14 15 182 13l-2 108-167 1Z" fill="#e8dbc5"/>
+  <path d="M29 28h138l-1 80H28z" fill="#292522"/>
+  <path d="m44 43 23 16-23 17m30-2h26" stroke="#e8dbc5" stroke-width="7" stroke-linecap="square" stroke-linejoin="bevel" fill="none"/>
+  <path d="M108 42h40m-42 9h35m-35 12h20m-18 11h45m-45 14h26" stroke="#bf5b3e" stroke-width="4"/>
+  <path d="m3 135-19 25q0 6 9 6l212-1q7-1 7-7l-20-24z" fill="#201b18"/>
+  <path d="M39 147h40l-5 7H35ZM116 147h40l4 7h-40Z" fill="#e8dbc5" opacity=".7"/>
+  <path d="M26 18h142v3H26" fill="url(#hatch)"/>
+ </g>
+ <!-- server / receiver tilted forward -->
+ <g transform="translate(404 91) rotate(9 66 92)">
+  <path d="M20 2l82 1 28 19v139l-25 22-86-4L4 159 4 15Z" fill="#b95239" transform="translate(7 5)"/>
+  <path d="M20 2l83 2 26 20v139l-25 18-85-2L5 158 2 15Z" fill="#201b18" stroke="#201b18" stroke-width="4"/>
+  <path d="M21 14 96 15l7 12-3 133-81-2z" fill="#e8dbc5"/>
+  <path d="M29 32 89 32l-1 25-60 1ZM28 66l60-1v26l-60 1ZM28 101l61-1-1 27-60-1Z" fill="#27221f"/>
+  <circle cx="38" cy="44" r="5" fill="#c65b3d"/><circle cx="38" cy="77" r="5" fill="#c65b3d"/><circle cx="38" cy="112" r="5" fill="#c65b3d"/>
+  <path d="M55 43h26m-26 34h26m-26 35h26m-51 25h45" stroke="#e8dbc5" stroke-width="5" stroke-linecap="square"/>
+  <path d="M109 25l15 5v122l-15 13Z" fill="url(#hatch)" stroke="#201b18" stroke-width="2"/>
+ </g>
+ <!-- connector junction / broken seal -->
+ <g transform="translate(281 249) rotate(-30)">
+  <path d="M-24-18h30l12 7v22L6 18h-30Z" fill="#c65b3d" stroke="#201b18" stroke-width="4"/>
+  <path d="M21-13h32v26H21z" fill="#201b18"/><path d="M53-8h14m-14 16h14" stroke="#201b18" stroke-width="6" stroke-linecap="square"/>
+  <path d="M-17-11h15m-15 7h15m-15 7h15m-15 7h15" stroke="#e8dbc5" stroke-width="2"/>
+ </g>
+ <!-- arrows and grease pencil marks -->
+ <path d="M247 80q30-10 61 1m-14-13 15 13-20 9M298 328q34-2 66-27m-22 5 22-5-7 18" fill="none" stroke="#201b18" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="m52 302 13-21 5 17 21-6-10 17m438-245 19-11m-12 20 22-5m-11-13 4 21" fill="none" stroke="#201b18" stroke-width="4" stroke-linecap="round"/>
+ <path d="M33 68q70 7 131-15M465 347l97-7M65 363l111-5" fill="none" stroke="#e8dbc5" stroke-width="5" opacity=".7"/>
+ <path d="M48 52l72 31M494 295l82-30M19 247l87 18" stroke="#201b18" stroke-width="1" opacity=".19" fill="none"/>
+ <g fill="#201b18" opacity=".7"><circle cx="31" cy="319" r="2"/><circle cx="38" cy="324" r="3"/><circle cx="47" cy="316" r="1.5"/><circle cx="553" cy="86" r="3"/><circle cx="560" cy="92" r="1.5"/><circle cx="543" cy="83" r="2"/><circle cx="250" cy="58" r="2"/><circle cx="255" cy="65" r="1.5"/></g>
+</g>
+</svg>

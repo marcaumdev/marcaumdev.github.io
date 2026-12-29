@@ -101,7 +101,94 @@
       control.addEventListener('pointerleave',()=>{hover=0;solid.classList.remove('is-looking');setAngle()},{passive:true});
       reduced.addEventListener?.('change',()=>{hover=0;setAngle()});
     }
-    new MutationObserver(()=>{updateText();if(motionOff()){hover=0;setAngle()}}).observe(document.documentElement,{attributes:true,attributeFilter:['class','lang']});
+    // The spray painter itself reports the active paint front; no autonomous loop.
+    // This smaller instance has no button, hit area or keyboard focus.
+    const follower=document.createElement('div'), pivot=document.createElement('div'), plume=document.createElement('i');
+    follower.className='street-3d-follower';follower.setAttribute('aria-hidden','true');follower.setAttribute('inert','');
+    pivot.className='street-3d-follower-pivot';plume.className='street-3d-follower-plume';
+    if(support){
+      const travelling=solid.cloneNode(true);
+      travelling.classList.remove('is-looking');travelling.classList.add('street-3d-travelling');
+      travelling.removeAttribute('style');pivot.append(travelling);
+    }else{
+      const fallback=staticArt.cloneNode(true);
+      fallback.classList.remove('street-3d-fallback');fallback.classList.add('street-3d-travelling-static');
+      fallback.querySelector('#mvCanShade')?.setAttribute('id','mvTravellingShade');
+      fallback.querySelector('[fill="url(#mvCanShade)"]')?.setAttribute('fill','url(#mvTravellingShade)');
+      pivot.append(fallback);
+    }
+    follower.append(plume,pivot);document.body.append(follower);
+    const hideFollower=()=>{follower.classList.remove('is-active')};
+    window.addEventListener('portfolio:spray-tip',event=>{
+      const tip=event.detail||{};
+      if(!tip.active||motionOff()||document.hidden){hideFollower();return}
+      if(!Number.isFinite(tip.x)||!Number.isFinite(tip.y)||tip.x<0||tip.y<0||tip.x>innerWidth||tip.y>innerHeight){hideFollower();return}
+      const dir=tip.direction<0?-1:1;
+      const hasLine=Number.isFinite(tip.lineTop)&&Number.isFinite(tip.lineBottom);
+      const fontSize=hasLine?Math.max(12,tip.lineBottom-tip.lineTop):tip.target?.nodeType===1?parseFloat(getComputedStyle(tip.target).fontSize)||18:18;
+      const scale=fontSize<24?(innerWidth<560?.25:.30):(innerWidth<560?.32:.38);
+      // Keep the metal body out of the line being painted. The short nozzle-to-
+      // glyph gap is bridged by a faint plume, preserving the artist's actual tip.
+      const clearance=Math.min(36,Math.max(11,fontSize*.52));
+      const top=Number.isFinite(tip.lineTop)?tip.lineTop:tip.y-clearance;
+      const bottom=Number.isFinite(tip.lineBottom)?tip.lineBottom:tip.y+clearance;
+      const paintFromAbove=top>72||bottom>innerHeight-72;
+      const nozzleY=Math.max(8,Math.min(innerHeight-8,paintFromAbove?Math.min(tip.y-11,top-4):Math.max(tip.y+11,bottom+4)));
+      const travelX=dir>0?-9:9;
+      const nozzleX=Math.max(12,Math.min(innerWidth-12,tip.x+travelX));
+      const vx=tip.x-nozzleX,vy=tip.y-nozzleY;
+      const angle=Math.atan2(vy,vx)*180/Math.PI+90;
+      // Transform-only per paint frame: no left/top or separate animations.
+      follower.style.transform='translate3d('+tip.x+'px,'+tip.y+'px,0)';
+      follower.style.setProperty('--street-tip-x',(nozzleX-tip.x)+'px');
+      follower.style.setProperty('--street-tip-y',(nozzleY-tip.y)+'px');
+      follower.style.setProperty('--street-nozzle-heading',angle+'deg');
+      follower.style.setProperty('--street-can-scale',scale);
+      follower.style.setProperty('--street-plume-size',Math.hypot(vx,vy)+'px');
+      follower.style.setProperty('--street-plume-angle',(Math.atan2(vy,vx)*180/Math.PI)+'deg');
+      follower.style.setProperty('--street-plume-opacity',Math.abs(nozzleY-tip.y)>50?.16:.33);
+      follower.classList.add('is-active');
+    },{passive:true});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)hideFollower()});
+    reduced.addEventListener?.('change',()=>{if(motionOff())hideFollower()});
+    // Real research images are already laid out like pasted, loose print sheets.
+    // Give their stack a purpose: turn it to see the second actual graph before
+    // entering the project, on pointer, touchscreen or keyboard.
+    const stack=document.querySelector('.feature-visual');
+    let turnSheet=null;
+    const syncSheetText=()=>{
+      if(!turnSheet)return;
+      const en=document.documentElement.lang.toLowerCase().startsWith('en');
+      const flipped=stack.classList.contains('street-sheet-reversed');
+      turnSheet.textContent=flipped?(en?'Front sheet ↺':'Folha anterior ↺'):(en?'Next sheet ↻':'Próxima folha ↻');
+      turnSheet.setAttribute('aria-label',flipped?(en?'Return to the first research chart':'Voltar ao primeiro gráfico da pesquisa'):(en?'Turn the paper to show the next research chart':'Virar a folha para mostrar o próximo gráfico'));
+    };
+    if(stack?.querySelector('.visual-front')&&stack.querySelector('.visual-back')){
+      stack.classList.add('street-sheet-stack');
+      turnSheet=document.createElement('button');turnSheet.type='button';turnSheet.className='street-sheet-turn';
+      turnSheet.setAttribute('aria-pressed','false');syncSheetText();stack.append(turnSheet);
+      turnSheet.addEventListener('click',()=>{
+        const flipped=stack.classList.toggle('street-sheet-reversed');
+        turnSheet.setAttribute('aria-pressed',String(flipped));syncSheetText();
+      });
+    }
+    // Give the full-size actual chart a paper-placement motion when its selected
+    // image changes. This is presentation only; it never masks data or controls.
+    const chart=document.querySelector('#researchFigure'), chartSheet=chart?.closest('.figure-border');
+    let paperMotion=null;
+    if(chart&&chartSheet&&typeof chartSheet.animate==='function'){
+      new MutationObserver(records=>{
+        if(motionOff()||!records.some(m=>m.attributeName==='src'))return;
+        paperMotion?.cancel();
+        paperMotion=chartSheet.animate([
+          {transform:'perspective(1250px) translateY(8px) rotateX(6deg) rotateY(-5deg)'},
+          {transform:'perspective(1250px) translateY(-2px) rotateX(-1deg) rotateY(1deg)',offset:.72},
+          {transform:'perspective(1250px) translateY(0) rotateX(0deg) rotateY(0deg)'}
+        ],{duration:520,easing:'cubic-bezier(.22,.73,.28,1)'});
+      }).observe(chart,{attributes:true,attributeFilter:['src']});
+    }
+    new MutationObserver(()=>{updateText();syncSheetText();if(motionOff()){hover=0;setAngle();hideFollower();paperMotion?.cancel()}}).observe(document.documentElement,{attributes:true,attributeFilter:['class','lang']});
+    reduced.addEventListener?.('change',()=>{if(motionOff())paperMotion?.cancel()});
   };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
 })();
