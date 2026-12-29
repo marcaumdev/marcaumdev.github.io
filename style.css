@@ -49,3 +49,10 @@ html[data-theme=dark]{--paper:#101010;--page:#191919;--map-bg:#141414;--ink:#f4e
 @media(max-width:740px){.street-sign{display:none}.name-line:nth-child(2)>span:after{height:2px}.timeline article{grid-template-columns:84px minmax(0,1fr);gap:11px}.timeline .year{font-size:clamp(1.4rem,5.1vw,1.8rem);line-height:1.1}.pub-list article{grid-template-columns:76px minmax(0,1fr);gap:12px}.pub-list article>span{font-size:.72rem}.feature-home:before{opacity:.09}}
 @media(max-width:360px){.timeline article{grid-template-columns:74px minmax(0,1fr)}.timeline .year{font-size:1.43rem}.pub-list article{grid-template-columns:67px minmax(0,1fr)}}
 .name-line:nth-child(2)>span:after{bottom:-.035em;opacity:.55}
+/* Contrast and extra-small mobile refinement after accessibility review. */
+.contact-link:hover{background:var(--map-bg);color:var(--ink)}
+html[data-theme=light] .feature-action{background:var(--accent-text);color:#fffaf5}
+@media(max-width:360px){.mast-inner .brand{font-size:1.24rem}.mast-tools button,.contact-link{min-height:40px;padding-inline:6px}.feature-switch{min-width:0}.feature-switch button{white-space:nowrap;font-size:.74rem;padding-inline:5px}.feature-mark{font-size:.54rem}.identity .name{font-size:clamp(2.9rem,15vw,3.4rem)}}
+.street-tag-svg{width:100%;display:block;overflow:visible}.street-tag-svg .tag-stroke{stroke-dasharray:1 1;stroke-dashoffset:0;animation:graffiti-write var(--tag-time,.95s) var(--tag-delay,.15s) cubic-bezier(.35,.2,.55,1) backwards}.street-tag-svg .tag-underline{--tag-time:.45s;--tag-delay:1.05s}.street-tag-svg .tag-drip{--tag-time:.4s;--tag-delay:1.1s}.street-tag-svg .tag-dust{animation:graffiti-dust .65s .9s both}@keyframes graffiti-write{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes graffiti-dust{from{opacity:0}to{opacity:1}}
+/* Small screens: keep all four equal-priority links in two neat rows. */
+@media(max-width:740px){.plainlinks{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));max-width:305px!important;gap:4px 13px!important;margin-inline:auto}.plainlinks a{white-space:nowrap}}

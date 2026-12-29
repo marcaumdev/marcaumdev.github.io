@@ -1,0 +1,23 @@
+/* Paint is transient, not a replacement for the readable typography. */
+.spray-definitions{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
+.spray-air{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9;display:none}
+.spray-air.spray-air-active{display:block}
+.spray-enhanced .name-line>span,.spray-enhanced .intro{animation:none!important}
+.spray-enhanced #routeContent.route-enter{animation:none!important}
+.spray-enhanced.js .reveal{opacity:1!important;transform:none!important;transition:none!important}
+.spray-active{
+  mask-image:var(--spray-mask);-webkit-mask-image:var(--spray-mask);
+  mask-mode:alpha;mask-repeat:no-repeat;-webkit-mask-repeat:no-repeat;
+}
+.spray-waiting{opacity:0}
+.spray-enhanced .name-line:nth-child(2)>span:after{animation:none}
+.spray-enhanced .name-line:nth-child(2)>span.spray-active:after,
+.spray-enhanced .name-line:nth-child(2)>span.spray-waiting:after{opacity:0}
+.spray-enhanced .name-line:nth-child(2)>span.spray-painted:after{animation:paint-stroke .45s .06s both var(--ease)}
+.motion-off .spray-active{mask:none!important;-webkit-mask:none!important}
+.motion-off .spray-waiting{opacity:1}
+.motion-off .spray-air{display:none!important}
+@media(prefers-reduced-motion:reduce){.spray-active{mask:none!important;-webkit-mask:none!important}.spray-waiting{opacity:1}.spray-air{display:none!important}}
+/* A keyboard user must never focus a masked or queued label. */
+.spray-active:focus-within,a:focus-visible>.spray-active{mask:none!important;-webkit-mask:none!important}
+.spray-waiting:focus-within,a:focus-visible>.spray-waiting{opacity:1!important}

@@ -1,0 +1,246 @@
+/* The page is a street-editorial paste-up, not a dashboard.
+   Reserve hard surfaces for the user's collage, actual research sheets and controls
+   that truly need a boundary. Each section gets its own editorial rhythm. */
+
+/* Header and mast: ordinary links instead of a row of equal boxes. */
+.masthead{border-bottom-color:var(--line)}
+.plainlinks a,.plainlinks .resume-view,.plainlinks .resume-download{
+  border:0;border-bottom:1px solid var(--strong);border-radius:0;background:transparent;
+  padding:7px 12px;min-height:44px;text-decoration:none;
+}
+.plainlinks a:hover,.plainlinks .resume-view:hover,.plainlinks .resume-download:hover{
+  background:transparent;border-color:var(--accent);color:var(--accent-text);
+}
+.plainlinks .resume-view,.plainlinks .resume-download{font-weight:650}
+.plainlinks{gap:clamp(10px,2vw,25px)}
+.identity{padding-bottom:clamp(27px,4vw,48px)}
+
+/* One scene, not another card. The approved portrait and its paper composition
+   remain exactly as they are; only its surrounding interface loses the frame. */
+.atlas,.section,.contact{border-bottom:0}
+.atlas .section-index{border-top:0;padding-top:3px;padding-bottom:4px}
+.feature-window{background:none;border:0;overflow:visible}
+.feature-top,.feature-bottom{
+  background:none;border:0;padding-inline:0
+}
+.feature-top{justify-content:space-between}
+.feature-bottom{margin-top:-4px}
+.feature-home,.feature-work{background:transparent}
+.feature-home::before{display:none}
+.feature-copy .feature-kicker,.feature-work-copy .feature-kicker{gap:7px}
+.feature-kicker::before{width:19px;height:4px}
+.feature-switch{gap:12px}
+.feature-switch button{
+  border:0;background:none;color:var(--muted);border-bottom:2px solid transparent;
+  padding:10px 5px;font-weight:550
+}
+.feature-switch button[aria-pressed=true]{
+  color:var(--accent-text);background:none;border-color:var(--accent);
+  font-weight:650;
+}
+.feature-next{border:0;min-width:44px;min-height:44px;text-align:right;padding-right:3px}
+.feature-next:hover{background:none;transform:translateX(2px)}
+.feature-dots i{border-radius:0;height:3px;transform:rotate(-4deg)}
+.feature-action{min-height:48px;position:relative;box-shadow:4px 4px 0 var(--strong)}
+.feature-action:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--strong)}
+.feature-visual .visual-paper{border-color:#d8d0c4}
+
+/* Atlas: a hand-labelled index of practices over an unframed note. */
+.atlas-workspace{background:none;border:0;margin-top:clamp(22px,3vw,38px)}
+.route-identity .route-controls{
+  display:flex;justify-content:flex-start;flex-wrap:wrap;gap:clamp(14px,4vw,56px);
+  border:0;margin:0
+}
+.route-controls button,.route-controls button:last-child{
+  border:0;border-bottom:2px solid transparent;background:none;color:var(--muted);
+  padding:11px 0 7px;min-height:47px;gap:7px;justify-content:flex-start;
+}
+.route-controls button[aria-pressed=true],html[data-theme=light] .route-controls button[aria-pressed=true]{
+  background:none;border-color:var(--accent);color:var(--ink);font-weight:700;
+}
+.route-controls button[aria-pressed=true]>span:first-child{
+  color:var(--accent-text);font-weight:600
+}
+.route-controls button:hover{color:var(--accent-text)}
+.field-note{background:none;border:0;padding:clamp(20px,3vw,34px) 0 0;gap:clamp(15px,2.5vw,32px)}
+.field-top{padding-top:4px}
+.field-top #routeNo{
+  font-size:clamp(3.3rem,6vw,5rem);line-height:.77;letter-spacing:-.05em
+}
+.field-note li{border-top:0;padding:5px 0;line-height:1.4}
+.field-note li:before{content:"—";color:var(--accent)}
+.field-note #routeContent h2{font-size:clamp(3rem,5vw,5rem)}
+.field-bottom{padding-top:3px}
+.field-bottom small{white-space:normal}
+.field-note a{min-height:40px}
+
+/* A spare wall, not a repeated left-rail component. A paint scrape marks the
+   margin of each distinct chapter rather than drawing a rectangle around it. */
+.section,.contact{
+  display:block;position:relative;padding-top:clamp(46px,8vw,108px);
+  padding-bottom:clamp(41px,6vw,76px);
+}
+.section>.section-index,.contact>.section-index{
+  display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+  border:0;padding:0 0 14px;
+}
+.section>.section-index>span,.contact>.section-index>span{margin:0;text-align:right}
+.section-index::after{display:none}
+.section::before,.contact::before{
+  content:"";position:absolute;top:10px;right:0;width:clamp(44px,7vw,96px);
+  height:7px;background:var(--accent);opacity:.66;transform:rotate(-3deg);
+  clip-path:polygon(0 20%,10% 5%,38% 18%,48% 0,74% 13%,100% 1%,95% 80%,63% 91%,23% 78%,0 100%);
+  pointer-events:none
+}
+
+/* Research case: one real oversized paper surrounded by editorial captions.
+   The physical paper margins/tape from street-editorial.css stay intact. */
+.work-title{border:0;padding-bottom:4px}
+.work-title h2{font-size:clamp(5rem,13vw,12rem)}
+.work-meta{align-self:flex-end;padding-left:11px;text-align:left;max-width:40%}
+.case-summary{margin-block:clamp(20px,3vw,34px);gap:16px}
+.case-summary p{max-width:65ch;font-size:clamp(1.05rem,1.8vw,1.3rem)}
+.case-summary a{min-height:44px;display:inline-flex;align-items:center}
+.figure-explorer{padding:0;background:none}
+.figure-explorer::before{display:none}
+.figure-controls{gap:18px;padding-bottom:16px}
+.figure-controls button{
+  border:0;border-bottom:2px solid transparent;padding:11px 0;
+  min-height:44px;background:transparent;gap:8px
+}
+.figure-controls button[aria-pressed=true]{
+  background:none;color:var(--accent-text);border-color:var(--accent)
+}
+.figure-annotation{border:0;margin:0;padding:14px 2px 12px}
+.figure-annotation h3{margin:9px 0 13px}
+.figure-annotation .plain-button{
+  border:0;border-bottom:1px solid var(--strong);min-height:44px;padding:9px 0;
+  background:none;color:var(--ink)
+}
+.figure-annotation .plain-button:hover{border-color:var(--accent);color:var(--accent-text)}
+.source-footer{padding-top:17px;font-size:.68rem}
+.case-detail{border-top:1px solid var(--line);border-bottom:0;margin-top:30px}
+.case-detail button{min-height:48px}
+.other-work{padding-top:clamp(21px,4vw,46px)}
+.other-work h3{
+  color:var(--muted);font:600 .8rem/1.45 var(--mono);letter-spacing:.025em;
+  margin-bottom:15px
+}
+.other-work>a{
+  border:0;min-height:49px;padding-block:11px;border-bottom:1px solid var(--line)
+}
+.other-work>a:last-of-type{border-bottom:1px solid var(--line)}
+.other-work>a strong{font-size:1.14rem;text-decoration:none}
+.other-work>a:hover{background:none}
+
+/* Trajectory: a slanted brush line anchors the dates, without boxes or a table.
+   All dates still use tabular numbers and a single unbroken line. */
+.timeline-section .section-heading{margin-bottom:clamp(23px,3vw,45px)}
+.timeline{border-top:0}
+.timeline article{
+  border-bottom:0;position:relative;grid-template-columns:114px minmax(0,1fr);
+  padding:19px 0 25px;gap:27px
+}
+.timeline article::before{
+  content:"";position:absolute;left:0;right:100%;top:0;height:1px;
+  background:transparent
+}
+.timeline article:not(:last-child)::after{
+  content:"";position:absolute;left:17px;top:73px;bottom:-7px;
+  width:1px;background:var(--strong);transform:rotate(-3deg);pointer-events:none;
+}
+.timeline .year{font-size:clamp(2.1rem,4vw,3.2rem);line-height:1;white-space:nowrap}
+.timeline .year::after{width:65%;height:2px;opacity:.8;margin-top:5px}
+.timeline .timeline-dot{display:none}
+.timeline h3{font-size:1.5rem}
+.timeline p{max-width:60ch}
+.timeline .role{line-height:1.35}
+
+/* Writing: a distinct open notebook/list, with every entry treated as text
+   instead of a same-size tile. More space between citations than list controls. */
+.publications .section-heading{
+  display:block;max-width:max-content;margin-bottom:clamp(30px,5vw,58px)
+}
+.pub-list{border-top:0;max-width:820px;margin-left:auto}
+.pub-list article{
+  border-bottom:0;grid-template-columns:100px minmax(0,1fr);gap:clamp(12px,2vw,28px);
+  padding:13px 0 28px
+}
+.pub-list article>span{white-space:nowrap}
+.pub-list article h3{font-size:clamp(1.18rem,2vw,1.55rem);line-height:1.28}
+.pub-list article:has(+article){border-bottom:1px solid var(--line)}
+.pub-list article+article{padding-top:26px}
+.education-line{
+  max-width:820px;margin:clamp(32px,4vw,56px) 0 0 auto;
+  border:0;padding:0;grid-template-columns:100px minmax(0,1fr)
+}
+
+/* A final typographic poster, not one more bordered container. */
+.contact-main{border:0;background:none;padding:18px 0 0;isolation:isolate}
+.contact-main::after{display:none}
+.contact-main h2{font-size:clamp(4rem,10.5vw,10rem);margin-bottom:30px}
+.contact-lines a{border-top:0;border-bottom:1px solid var(--line);min-height:52px}
+.contact-lines a:last-child{border-bottom:1px solid var(--line)}
+
+@media(min-width:900px){
+  .feature-slide{padding-inline:clamp(12px,2.3vw,33px)}
+  .feature-copy{max-width:520px}
+  .work .work-inner{width:93%;margin-left:auto}
+  .figure-content{grid-template-columns:minmax(0,1.75fr) minmax(230px,.7fr);gap:clamp(25px,5vw,72px)}
+  .figure-annotation{padding-bottom:28px;justify-content:end}
+  .timeline-section>div:last-child{
+    display:grid;grid-template-columns:minmax(225px,.85fr) minmax(0,1.7fr);
+    column-gap:clamp(30px,6vw,100px);align-items:start
+  }
+  .timeline-section .section-heading{font-size:clamp(3.5rem,6vw,6.1rem);max-width:6ch;line-height:.93}
+  .timeline-section .painted-title:after{width:100%}
+  .timeline article{padding-top:4px;padding-bottom:33px}
+  .pub-list,.education-line{width:90%}
+  .contact-main{display:grid;grid-template-columns:1.15fr .85fr;gap:30px;align-items:end}
+  .contact-lines{padding-bottom:12px}
+}
+@media(max-width:740px){
+  .plainlinks{display:flex;max-width:none;justify-content:center;gap:4px 13px}
+  .plainlinks a,.plainlinks .resume-view,.plainlinks .resume-download{padding:5px 6px;min-height:44px}
+  .feature-top,.feature-bottom{padding-inline:0}
+  .feature-switch{gap:8px}
+  .feature-switch button{padding-inline:3px}
+  .feature-next{min-height:44px}
+  .feature-slide{padding-inline:5px}
+  .feature-copy h2,.feature-work-copy h2{line-height:.93}
+  .route-identity .route-controls{justify-content:space-between;gap:5px}
+  .route-controls button{padding-inline:2px;font-size:.79rem;min-height:46px}
+  .field-top{border:0;flex-direction:row;align-items:baseline}
+  .field-top #routeNo{font-size:3.25rem}
+  .field-note{padding:17px 0 0}
+  .field-note #routeContent h2{font-size:3rem}
+  .field-bottom{margin-top:4px;border:0}
+  .section>.section-index,.contact>.section-index{padding-bottom:11px}
+  .section-index>span,.section-index p{max-width:50%}
+  .section,.contact{padding-top:48px;padding-bottom:37px}
+  .section::before,.contact::before{width:43px;height:4px;top:18px}
+  .work-title h2{font-size:clamp(4.4rem,19vw,6.6rem)}
+  .work-meta{max-width:43%;font-size:.61rem}
+  .case-summary{margin-block:15px;gap:5px}
+  .figure-controls{gap:16px;padding-bottom:13px}
+  .figure-controls button{padding-inline:0;justify-content:center}
+  .figure-annotation{padding:16px 0 5px}
+  .other-work>a strong{font-size:1rem}
+  .timeline article{grid-template-columns:78px minmax(0,1fr);gap:12px;padding:15px 0 19px}
+  .timeline .year{font-size:clamp(1.6rem,6vw,2rem);white-space:nowrap}
+  .timeline article:not(:last-child)::after{top:56px;left:12px;bottom:-4px}
+  .timeline h3{font-size:1.19rem}
+  .pub-list article{grid-template-columns:68px minmax(0,1fr);gap:9px;padding-bottom:22px}
+  .pub-list article+article{padding-top:20px}
+  .education-line{grid-template-columns:minmax(0,1fr);gap:8px}
+  .contact-main h2{font-size:clamp(4rem,16vw,5.5rem);margin-bottom:18px}
+}
+@media(max-width:360px){
+  .route-identity .route-controls{gap:4px}
+  .route-controls button{gap:4px;font-size:.73rem}
+  .feature-switch{gap:4px}
+  .feature-switch button{padding-inline:3px}
+  .timeline article{grid-template-columns:69px minmax(0,1fr);gap:9px}
+  .timeline .year{font-size:1.5rem}
+  .pub-list article{grid-template-columns:63px minmax(0,1fr)}
+}

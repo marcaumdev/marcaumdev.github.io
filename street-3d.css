@@ -1,0 +1,62 @@
+/* Final mural artist's mark: true CSS 3D solid, independent of page layout.
+   Geometry is intentionally small; it never competes with photos or content. */
+.street-3d-note {
+  grid-column:1/-1; display:flex; justify-content:flex-end; align-items:center;
+  margin:10px 0 0; min-width:0; gap:clamp(9px,2vw,21px);
+}
+.street-3d-copy { max-width:14ch; color:var(--muted); text-align:right; font:500 .65rem/1.45 var(--mono); letter-spacing:.045em; }
+.street-3d-copy b { display:block; color:var(--ink); font-weight:650; font-size:.77rem; margin-bottom:3px; letter-spacing:.025em; }
+.street-3d-look {
+  appearance:none; border:0; background:none; color:inherit; padding:0;
+  box-sizing:border-box; width:130px; height:142px; position:relative; flex:0 0 130px;
+  cursor:pointer; -webkit-tap-highlight-color:transparent;
+}
+.street-3d-look:focus-visible { outline:2px dashed var(--accent-text); outline-offset:4px; border-radius:4px; }
+.street-3d-ground {
+  position:absolute; left:30px; right:11px; bottom:10px; height:17px;
+  transform:rotate(-5deg); pointer-events:none; opacity:.56;
+  background:radial-gradient(ellipse closest-side, #0008, transparent); border-radius:50%;
+}
+[data-theme="dark"] .street-3d-ground { background:radial-gradient(ellipse closest-side,#000b,transparent); }
+.street-3d-scene { position:absolute; left:9px; top:0; width:108px; height:129px; pointer-events:none; perspective:450px; }
+.street-3d-solid {
+  width:62px; height:124px; position:absolute; left:23px; top:2px;
+  transform-style:preserve-3d; transform-origin:50% 60%; 
+  transform:rotateX(-11deg) rotateY(var(--street-angle,-4deg)) rotateZ(-11deg);
+  transition:transform .74s cubic-bezier(.2,.75,.2,1);
+}
+.street-3d-solid.is-looking { transition:transform .19s ease-out; }
+.street-3d-facet {
+  position:absolute; display:block; margin:0; padding:0; transform-origin:center;
+  backface-visibility:hidden; -webkit-backface-visibility:hidden; border:0; overflow:hidden;
+}
+.street-3d-facet::after {
+  content:""; position:absolute; inset:0; background:var(--street-shade, transparent);
+  pointer-events:none;
+}
+.street-3d-disc {
+  display:block; border-radius:50%; position:absolute; left:50%;
+  transform-style:preserve-3d; transform:translateX(-50%) rotateX(90deg);
+  background:var(--street-disc); backface-visibility:visible; 
+  box-shadow:inset 0 0 0 1px #25211f5c;
+}
+.street-3d-nozzle {
+  display:block; position:absolute; width:5px; height:5px; border-radius:50%; left:calc(50% - 2.5px);
+  top:3px; transform:translateZ(7px); background:#181818; box-shadow:inset 0 1px 0 #000;
+}
+.street-3d-fallback { position:absolute; inset:7px 15px 5px; pointer-events:none; width:100px; height:130px; }
+.street-3d-look[data-render="css"] .street-3d-fallback { display:none; }
+.street-3d-look[data-render="static"] .street-3d-scene { display:none; }
+.street-3d-look[data-render="static"] { cursor:default; }
+.street-3d-index {
+  position:absolute; bottom:1px; right:1px; font:600 .57rem/1 var(--mono); color:var(--accent-text);
+  opacity:.85; letter-spacing:.02em; pointer-events:none;
+}
+@media(max-width:740px) {
+  .street-3d-note { margin:16px 0 0; gap:13px; }
+  .street-3d-look { width:116px; flex-basis:116px; height:130px; transform:scale(.9); transform-origin:right center; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .street-3d-solid,.street-3d-solid.is-looking { transition:none!important; }
+}
+.motion-off .street-3d-solid,.motion-off .street-3d-solid.is-looking { transition:none!important; }

@@ -1,0 +1,233 @@
+/* São Paulo — street-editorial layer
+   Physical print details, lambe-lambe composition and exhibit-like captions.
+   No new content, no additional typefaces and no changes to the portrait. */
+:root {
+  --street-edge: color-mix(in srgb, var(--ink) 16%, transparent);
+  --street-matte: color-mix(in srgb, var(--page) 83%, var(--paper));
+  --street-tape: #e6d5bd;
+}
+html[data-theme="dark"] {
+  --street-edge: #ffffff26;
+  --street-matte: #161616;
+  --street-tape: #d4b89a;
+}
+/* The long page reads as one poster wall rather than repeated cards. */
+.section, .contact { position: relative; }
+.section-index b {
+  letter-spacing: .065em;
+  padding-left: 14px;
+}
+.section-index b::before {
+  border-radius: 0;
+  width: 8px;
+  height: 8px;
+  transform: rotate(-10deg);
+}
+.section-index::after {
+  content: "";
+  display: block;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 25px;
+  height: 2px;
+  background: var(--strong);
+  clip-path: polygon(0 40%, 18% 5%, 44% 30%, 65% 0, 100% 25%, 88% 100%, 30% 77%, 0 92%);
+  pointer-events: none;
+}
+
+/* Print register marks and the field notebook have separate visual roles. */
+.feature-window {
+  border-color: var(--street-edge);
+}
+.feature-top, .feature-bottom {
+  background: var(--street-matte);
+  border-color: var(--street-edge);
+}
+.feature-mark i {
+  border-radius: 0;
+  transform: rotate(-10deg);
+}
+.feature-copy .feature-kicker, .feature-work-copy .feature-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.feature-kicker::before {
+  content: "";
+  width: 24px;
+  height: 6px;
+  background: var(--accent);
+  clip-path: polygon(0 30%, 13% 7%, 49% 22%, 67% 3%, 100% 32%, 90% 82%, 38% 100%, 0 74%);
+  transform: rotate(-5deg);
+}
+.atlas-workspace { border-color: var(--street-edge); background: var(--street-matte); }
+.route-controls button { border-right-style: dashed; }
+.field-note { background: var(--street-matte); }
+
+/* FREnTE: the actual figures take centre stage as a pasted printed sheet.
+   Tape corners sit on the paper margin, never on the graph or its evidence. */
+.work-title {
+  border-bottom: 1px dashed var(--strong);
+  padding-bottom: 16px;
+}
+.work-meta {
+  border-left: 2px solid var(--accent);
+  padding-left: 15px;
+  text-align: left;
+}
+.case-summary { align-items: start; }
+.figure-explorer {
+  position: relative;
+  border: 0;
+  background: var(--street-matte);
+  padding: clamp(8px, 1.5vw, 18px);
+  isolation: isolate;
+}
+.figure-explorer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: .18;
+  background: url(media/paper-grain.svg);
+  pointer-events: none;
+}
+.figure-controls {
+  border-bottom: 0;
+  padding-bottom: 12px;
+  gap: 5px;
+}
+.figure-controls button {
+  border: 1px solid var(--strong);
+  min-height: 44px;
+  padding: 10px 15px;
+}
+.figure-controls button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+.figure-content { gap: 12px; min-height: 0; }
+.figure-border {
+  position: relative;
+  padding: 20px 14px 14px;
+  border: 1px solid #ded6c8;
+  box-shadow: 4px 5px 0 #00000036;
+  overflow: visible;
+  background: #fff;
+}
+.figure-border::before, .figure-border::after {
+  content: "";
+  position: absolute;
+  width: clamp(34px, 5vw, 68px);
+  height: 12px;
+  background: var(--street-tape);
+  opacity: .86;
+  pointer-events: none;
+  z-index: 1;
+  clip-path: polygon(4% 0, 100% 5%, 95% 31%, 100% 53%, 94% 73%, 100% 96%, 0 100%, 4% 67%, 0 46%, 5% 19%);
+}
+.figure-border::before { left: 8px; top: -1px; transform: rotate(-6deg); }
+.figure-border::after { right: 8px; top: -1px; transform: rotate(6deg); }
+.figure-annotation {
+  border-left: 1px dashed var(--strong);
+  margin: 0;
+  padding: 14px 14px 12px 18px;
+  justify-content: end;
+}
+.field-label {
+  color: var(--accent-text);
+}
+.source-footer {
+  border-top: 0;
+  padding: 15px 0 2px;
+}
+.other-work > a {
+  border-top-style: dashed;
+}
+.other-work > a:last-of-type {
+  border-bottom-style: dashed;
+}
+.other-work > a strong { text-decoration-thickness: 1px; }
+
+/* Milestones/readings become a typographic log, not a set of boxed entries. */
+.timeline article, .pub-list article {
+  border-bottom-style: dashed;
+}
+.timeline .year {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  position: relative;
+  width: max-content;
+}
+.timeline .year::after {
+  content: "";
+  display: block;
+  width: 76%;
+  height: 3px;
+  margin-top: 8px;
+  background: var(--accent);
+  opacity: .65;
+  clip-path: polygon(0 20%, 25% 0, 72% 24%, 100% 5%, 97% 80%, 50% 71%, 0 100%);
+}
+.timeline .timeline-dot {
+  background: var(--accent);
+  transform: rotate(45deg);
+  width: 7px;
+  height: 7px;
+}
+.pub-list article > span:not(.spray-overlay) {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.education-line {
+  padding-top: 24px;
+  border-top: 1px solid var(--street-edge);
+  margin-top: 22px;
+}
+
+/* Final contact: single broad paste-up, preserving the existing links. */
+.contact-main {
+  padding: clamp(16px, 3vw, 36px);
+  border: 1px solid var(--street-edge);
+  position: relative;
+  isolation: isolate;
+  background: var(--street-matte);
+}
+.contact-main::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url(media/paper-grain.svg);
+  opacity: .16;
+  pointer-events: none;
+}
+.contact-lines a { border-top-style: dashed; }
+.contact-lines a:last-child { border-bottom-style: dashed; }
+.contact-lines a span:last-child { color: var(--accent-text); }
+
+/* Keep desktop's asymmetrical poster layout, then stack for reading on touch. */
+@media (min-width: 900px) {
+  .figure-content { grid-template-columns: minmax(0, 1.7fr) minmax(220px, .7fr); }
+  .figure-border img { height: clamp(315px, 37vw, 520px); }
+  .figure-annotation { margin-top: 24px; }
+}
+@media (max-width: 740px) {
+  .section-index::after { display: none; }
+  .work-title { padding-bottom: 10px; gap: 10px; }
+  .work-meta { padding-left: 9px; }
+  .figure-explorer { padding: 8px; }
+  .figure-controls { gap: 5px; padding-bottom: 10px; }
+  .figure-controls button { min-width: 0; padding: 8px; }
+  .figure-content { display: block; }
+  .figure-border { padding: 14px 5px 5px; }
+  .figure-border img { height: auto; min-height: 230px; max-height: 320px; }
+  .figure-annotation { border-left: 0; padding: 17px 8px 12px; margin-top: 9px; }
+  .source-footer { padding-top: 5px; }
+  .timeline .year::after { height: 2px; margin-top: 5px; }
+  .contact-main { padding: 13px; }
+  .contact-main h2 { font-size: clamp(3.35rem, 13vw, 4.4rem); }
+  .contact-lines a { gap: 5px; }
+}
