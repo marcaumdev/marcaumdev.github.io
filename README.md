@@ -9,7 +9,7 @@
 
 <img src="./media/sobre-pt.svg" alt="Sobre mim" width="285">
 
-O portfólio de Marcos Vinícius Oliveira dos Santos (marcaumdev) nasceu da vontade de apresentar minha trajetória profissional através de uma identidade própria: um mural que mistura código, ciência de dados, pesquisa e educação tecnológica com a energia das ruas de São Paulo.
+Sou Marcos Vinícius Oliveira dos Santos (marcaumdev). Criei este portfólio para apresentar minha trajetória profissional com uma identidade própria: um mural que mistura código, ciência de dados, pesquisa e educação tecnológica com a energia das ruas de São Paulo.
 
 Em vez de um catálogo de cartões, a experiência acompanha uma história de seis capítulos: sobre mim, formação, trajetória, trabalhos, pesquisa e contato. Grafite, recortes de jornal, lambe-lambe, colagem e tijolos discretos dão o ritmo visual. O foco é contar essa história sem perder a legibilidade.
 
