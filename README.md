@@ -22,7 +22,7 @@ Em vez de um catálogo de cartões, a experiência acompanha uma história de se
 - **Narrativa interativa:** capítulos em sequência, progresso de rolagem e linha do tempo profissional.
 - **Mural em movimento:** lettering revelado por spray conforme a rolagem, movimento reversível e lata de tinta interativa em CSS 3D.
 - **Três áreas de atuação:** ilustrações que mudam ao selecionar Software, Dados & IA ou Ensino.
-- **Pesquisa e currículo:** projeto FREnTE, publicações científicas, ampliação de figura, currículo em página própria e download em PDF.
+- **Pesquisa e currículo:** projeto FREnTE, [dois trabalhos científicos publicados e dois resumos expandidos apresentados no III Congresso UniSENAI-SP](https://marcaumdev.github.io/#publicacoes) (estes últimos ainda sem publicação nos anais confirmada), ampliação de figura, currículo em página própria e download em PDF.
 - **Acessibilidade:** controle de pausa das animações, preferência nativa de movimento reduzido, link para pular ao conteúdo e controles com rótulos acessíveis.
 
 <img src="./media/trabalhos-pt.svg" alt="Meus trabalhos" width="290">
